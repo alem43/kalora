@@ -69,7 +69,7 @@ importers:
         specifier: ^0.545.0
         version: 0.545.0(react@19.2.5)
       nitro:
-        specifier: npm:nitro-nightly@latest
+        specifier: npm:nitro-nightly@4.0.0-20251010-091516-7cafddba
         version: nitro-nightly@4.0.0-20251010-091516-7cafddba(lru-cache@11.3.5)(rolldown@1.2.11)(vite@8.0.10(@types/node@22.19.17)(jiti@2.6.1))
       react:
         specifier: ^19.2.0

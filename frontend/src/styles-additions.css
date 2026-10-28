@@ -1,0 +1,56 @@
+/* Put in src/styles.css right after @import 'tailwindcss'.
+   npm i @fontsource-variable/bricolage-grotesque @fontsource-variable/hanken-grotesk */
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/hanken-grotesk';
+
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* avocado: skin, flesh, pit */
+  --color-skin: #12301f;
+  --color-pine: #1d4a2e;
+  --color-pine-hover: #17402a;
+  --color-leaf: #82b85a;
+  --color-leaf-soft: #e4eec9;
+  --color-flesh: #d3e28f;
+  --color-pit: #7b4a2d;
+  --color-pit-light: #a9714b;
+  --color-pit-soft: #f0e4d8;
+
+  --color-paper: #f4f7e8;
+  --color-surface: #ffffff;
+  --color-ink: #14291b;
+  --color-muted: #5c6d57;
+  --color-line: #dbe2c2;
+
+  --color-error: #a3302b;
+  --color-error-soft: #fbeceb;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-leaf) 40%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%235c6d57' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1.1rem;
+    padding-right: 2.5rem;
+  }
+}

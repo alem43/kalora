@@ -20,15 +20,6 @@ export const Route = createRootRoute({
       {
         title: 'Kalora',
       },
-      {
-        name: 'description',
-        content:
-          'Log meals, track calories and macros, and see how meal timing affects your day.',
-      },
-      {
-        name: 'theme-color',
-        content: '#F6F7F2',
-      },
     ],
     links: [
       {

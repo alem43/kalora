@@ -2,7 +2,6 @@ import Navbar from '#/components/Navbar'
 import { api, type InsightsResponse } from '#/lib/api'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { BrowserRouter } from 'react-router-dom'
 
 export const Route = createFileRoute('/insights')({
   component: RouteComponent,
@@ -206,9 +205,7 @@ function RouteComponent() {
     <div className="min-h-screen bg-[#FAFCF8] text-[#173A27] font-sans selection:bg-[#82B85A]/30 selection:text-[#173A27] antialiased pb-24 relative overflow-hidden">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-200 h-100 bg-[#82B85A]/5 rounded-full blur-[100px] pointer-events-none z-0"></div>
       <div className="relative z-10">
-        <BrowserRouter>
-          <Navbar />
-        </BrowserRouter>
+        <Navbar />
         <main className="max-w-3xl mx-auto px-6 sm:px-8 pt-32">
           <div className="mb-12 text-center sm:text-left">
             <p className="text-sm font-bold tracking-widest uppercase text-[#3F6B3A] mb-2">

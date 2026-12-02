@@ -3,3 +3,5 @@ allowBuilds:
   esbuild: true
 onlyBuiltDependencies:
   - esbuild
+overrides:
+  ws: 8.23.0

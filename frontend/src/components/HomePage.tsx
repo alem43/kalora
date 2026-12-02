@@ -157,13 +157,13 @@ function Hero() {
         photo={burger}
         priority
         decorative
-        sizes="94vw"
+        sizes="(min-width: 64rem) 62vw, 100vw"
         mobileSizes="100vw"
-        className="absolute inset-0 size-full object-cover object-[50%_58%] md:inset-auto md:right-[-15%] md:bottom-[-9%] md:h-auto md:w-[94%] md:[mask-image:linear-gradient(90deg,transparent,#000_24%)]"
+        className="absolute inset-0 size-full object-cover object-[50%_58%] lg:inset-auto lg:right-[-4%] lg:bottom-[-4%] lg:h-auto lg:w-[62%] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(90deg,transparent,#000_30%),linear-gradient(180deg,transparent,#000_25%)]"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgb(10_7_6/0.7)_0%,rgb(10_7_6/0.15)_34%,rgb(10_7_6/0)_52%,rgb(10_7_6/0.8)_100%)] md:bg-[linear-gradient(180deg,rgb(10_7_6/0.45)_0%,rgb(10_7_6/0)_36%,rgb(10_7_6/0)_64%,rgb(10_7_6/0.55)_100%)]"
+        className="absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgb(10_7_6/0.7)_0%,rgb(10_7_6/0.15)_34%,rgb(10_7_6/0)_52%,rgb(10_7_6/0.8)_100%)] lg:bg-[linear-gradient(180deg,rgb(10_7_6/0.45)_0%,rgb(10_7_6/0)_36%,rgb(10_7_6/0)_64%,rgb(10_7_6/0.55)_100%)]"
       />
 
       <div

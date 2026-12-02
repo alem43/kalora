@@ -1,12 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { api } from '#/lib/api'
+import { Button } from '@/components/ui/button'
+
+const linkAction =
+  'h-auto min-h-6 px-0 text-[0.9375rem] font-medium pointer-coarse:min-h-11'
 
 export default function AccountData() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const promptId = useId()
+  const deleteRef = useRef<HTMLButtonElement>(null)
+  const wasConfirming = useRef(false)
+
+  // Return focus to "Delete account" when the confirmation is cancelled.
+  useEffect(() => {
+    if (!confirming && wasConfirming.current) deleteRef.current?.focus()
+    wasConfirming.current = confirming
+  }, [confirming])
 
   const handleExport = async () => {
     setError('')
@@ -31,6 +46,7 @@ export default function AccountData() {
     setError('')
     try {
       await api.auth.deleteAccount()
+      queryClient.removeQueries()
       navigate({ to: '/' })
     } catch {
       setError('Deletion failed. Try again or email support.')
@@ -41,57 +57,73 @@ export default function AccountData() {
   return (
     <section
       aria-labelledby="account-data-heading"
-      className="mt-16 bg-white rounded-[2.5rem] p-8 sm:p-10 border border-[#E2EEDB]"
+      className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-[0.9375rem] text-ink-soft"
     >
-      <h3
+      <h2
         id="account-data-heading"
-        className="text-xl font-extrabold text-[#173A27] tracking-tight"
+        className="text-[0.9375rem] font-normal text-ink-soft"
       >
         Your data
-      </h3>
-      <p className="text-sm text-[#3B4A40] mt-2">
-        Download everything we store about you, or permanently delete your
-        account and all food logs.
-      </p>
-      <div className="flex flex-wrap gap-3 mt-6">
-        <button
-          type="button"
-          onClick={handleExport}
-          className="px-5 py-2.5 rounded-full border border-[#173A27] text-[#173A27] text-sm font-semibold hover:bg-[#F4F9F1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173A27]"
-        >
-          Export my data
-        </button>
-        {!confirming ? (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            className="px-5 py-2.5 rounded-full border border-red-700 text-red-700 text-sm font-semibold hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+      </h2>
+      {!confirming ? (
+        <>
+          <Button
+            variant="link"
+            size="xs"
+            className={linkAction}
+            onClick={handleExport}
+            aria-label="Export my data"
           >
-            Delete my account
-          </button>
-        ) : (
-          <>
-            <button
-              type="button"
+            Export
+          </Button>
+          <span aria-hidden="true">·</span>
+          <Button
+            ref={deleteRef}
+            variant="link"
+            size="xs"
+            className={`${linkAction} text-danger`}
+            onClick={() => setConfirming(true)}
+            aria-label="Delete account and all food logs"
+          >
+            Delete account
+          </Button>
+        </>
+      ) : (
+        <div
+          role="group"
+          aria-labelledby={promptId}
+          className="flex basis-full flex-wrap items-center gap-x-4 gap-y-3 border border-danger px-4 py-3"
+        >
+          <p id={promptId} className="type-body grow text-ink">
+            Permanently delete your account and all food logs?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              className="bg-danger text-paper hover:bg-danger/90"
               onClick={handleDelete}
-              disabled={busy}
-              className="px-5 py-2.5 rounded-full bg-red-700 text-white text-sm font-semibold hover:bg-red-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+              loading={busy}
+              autoFocus
             >
-              {busy ? 'Deleting…' : 'Confirm: delete permanently'}
-            </button>
-            <button
-              type="button"
+              Confirm: delete permanently
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setConfirming(false)}
               disabled={busy}
-              className="px-5 py-2.5 rounded-full text-sm font-semibold text-[#3B4A40] hover:bg-[#F4F9F1]"
             >
               Cancel
-            </button>
-          </>
-        )}
-      </div>
+            </Button>
+          </div>
+        </div>
+      )}
       {error && (
-        <p role="alert" className="text-sm text-red-700 mt-3">
+        <p
+          role="alert"
+          className="type-body basis-full font-medium text-danger"
+        >
           {error}
         </p>
       )}

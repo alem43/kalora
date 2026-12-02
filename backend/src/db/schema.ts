@@ -13,8 +13,9 @@ export const foodLogs = sqliteTable(
     protein: integer("protein").notNull(),
     carbs: integer("carbs").notNull(),
     fat: integer("fat").notNull(),
-    fiber: integer("fiber").notNull().default(0),
-    sugar: integer("sugar").notNull().default(0),
+    // null = USDA does not report it for this food; 0 is a measured zero.
+    fiber: integer("fiber"),
+    sugar: integer("sugar"),
     mealType: text("meal_type", {
       enum: ["breakfast", "lunch", "dinner", "snack"],
     }).notNull(),

@@ -6,6 +6,13 @@ import {authMiddleware} from "../middleware/requireAuth.js";
 import {createFoodLogSchema} from "../utils/food-validation.js";
 import {AppError} from "../middleware/errorHandler.js";
 import type {Variables} from "../types/hono.js";
+import {RateLimiter} from "../middleware/rateLimit.js";
+import {normalizeFood, rankFoods} from "../utils/food-search.js";
+import {searchIndex} from "../utils/food-index.js";
+import type {UsdaFood} from "../utils/food-search.js";
+
+// Search spends the shared USDA API quota, so one account cannot exhaust it.
+const searchesByUser = new RateLimiter(60, 60 * 1000);
 
 function detectMealType(date: Date) {
   const h = date.getHours();
@@ -20,6 +27,39 @@ const food = new Hono<{
 }>();
 
 food.use("*", authMiddleware);
+
+function validTimeZone(tz: string | undefined) {
+  if (!tz || tz.length > 64) return "UTC";
+  try {
+    new Intl.DateTimeFormat("en-US", {timeZone: tz});
+    return tz;
+  } catch {
+    return "UTC";
+  }
+}
+
+// Insights group meals by the user's local day and hour; the server runs in
+// UTC, so its own clock would put a 9 PM meal in Berlin at 8 PM.
+function localParts(date: Date, timeZone: string) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23",
+      weekday: "short",
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  return {
+    hour: Number(parts.hour),
+    dayKey: `${parts.year}-${parts.month}-${parts.day}`,
+    isWeekend: parts.weekday === "Sat" || parts.weekday === "Sun",
+  };
+}
 
 food.get("/", async (c) => {
   const userId = c.get("userId");
@@ -54,6 +94,8 @@ food.post("/", async (c) => {
       protein: data.protein,
       carbs: data.carbs,
       fat: data.fat,
+      fiber: data.fiber,
+      sugar: data.sugar,
       mealType,
       loggedAt,
     })
@@ -65,10 +107,9 @@ food.post("/", async (c) => {
 const ALLOWED_DATA_TYPES = new Set(["Foundation", "SR Legacy", "Survey (FNDDS)"]);
 
 food.get("/search", async (c) => {
-  const apiKey = process.env.USDA_API_KEY;
-  if (!apiKey) {
-    throw new AppError(500, "Food search unavailable", "SEARCH_NOT_CONFIGURED");
-  }
+  const userId = c.get("userId");
+  searchesByUser.check(userId);
+  searchesByUser.hit(userId);
 
   const q = (c.req.query("q") || "").trim();
   if (q.length < 2 || q.length > 100) {
@@ -80,6 +121,14 @@ food.get("/search", async (c) => {
     .map((t) => t.trim())
     .filter((t) => ALLOWED_DATA_TYPES.has(t));
   const types = requested.length ? requested : ["Foundation", "SR Legacy"];
+
+  const local = searchIndex(q, types);
+  if (local.length > 0) return c.json({foods: local});
+
+  // USDA's own search matches more loosely than the index (synonyms, partial
+  // words), so it is still asked when the index has nothing.
+  const apiKey = process.env.USDA_API_KEY;
+  if (!apiKey) return c.json({foods: []});
 
   const params = new URLSearchParams({query: q, pageSize: "10"});
   for (const t of types) params.append("dataType", t);
@@ -101,12 +150,17 @@ food.get("/search", async (c) => {
     throw new AppError(502, "Food search failed", "SEARCH_UPSTREAM_ERROR");
   }
 
-  const data = (await res.json()) as {foods?: unknown[]};
-  return c.json({foods: data.foods ?? []});
+  const data = (await res.json()) as {foods?: UsdaFood[]};
+  const foods = (data.foods ?? []).flatMap((food, position) => {
+    const normalized = normalizeFood(food);
+    return normalized ? [{food: normalized, position}] : [];
+  });
+  return c.json({foods: rankFoods(q, foods)});
 });
 
 food.get("/insights", async (c) => {
   const userId = c.get("userId");
+  const timeZone = validTimeZone(c.req.query("tz"));
 
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
@@ -141,11 +195,10 @@ food.get("/insights", async (c) => {
   const weekendCaloriesByDay: Record<string, number> = {};
 
   for (const log of logs) {
-    const date = new Date(log.loggedAt);
-    const hour = date.getHours();
-    const dayKey = date.toDateString();
-    const dow = date.getDay(); // 0 = Sun, 6 = Sat
-    const isWeekend = dow === 0 || dow === 6;
+    const {hour, dayKey, isWeekend} = localParts(
+      new Date(log.loggedAt),
+      timeZone,
+    );
 
     totalCalories += log.calories;
     if (hour >= 20) lateCalories += log.calories;

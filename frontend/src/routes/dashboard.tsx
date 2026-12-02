@@ -1,161 +1,504 @@
-import FoodLog from '#/components/FoodLog'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import AccountData from '#/components/AccountData'
-import Goal from '#/components/Goal'
+import Goal, { MacroList } from '#/components/Goal'
 import Navbar from '#/components/Navbar'
-import ShouldIEatThis from '#/components/ShouldIEatThis'
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import { api } from '#/lib/api'
-import { useState } from 'react'
+import { DayLine } from '#/components/DayLine'
+import { MealSection } from '#/components/MealSection'
+import type { MealRow, MealTotals } from '#/components/MealSection'
+import { NotesDisclaimer } from '#/components/MealNotes'
+import { SlowServerNotice } from '#/components/SlowServerNotice'
+import { api, ApiError } from '#/lib/api'
+import { generateMealVerdict } from '#/lib/verdicts'
+import { sumReported } from '#/lib/nutrients'
+import type { MealCategory } from '#/lib/verdicts'
+import { dayHeading, localDayKey, parseLoggedAt } from '#/lib/day'
+import { useFoodList, useRefreshFoods } from '#/hooks/useTodayFoods'
+import { useRequireAuth } from '#/hooks/useAuth'
+import { useLazyComponent, whenIdle } from '#/hooks/useLazyComponent'
+import type { FoodEntry } from '#/hooks/useTodayFoods'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/dashboard')({
   component: RouteComponent,
 })
 
-function RouteComponent() {
-  const [refreshKey, setRefreshKey] = useState(0)
+const MEAL_ORDER = ['breakfast', 'lunch', 'dinner', 'snack']
 
-  const handleRefresh = () => {
-    setRefreshKey((prev) => prev + 1)
+/** Local hour of the meal's earliest entry; entries arrive in logging order. */
+function firstHour(foods: Array<FoodEntry>) {
+  const times = foods
+    .map((f) => parseLoggedAt(f.loggedAt)?.getTime())
+    .filter((t): t is number => t !== undefined)
+  return times.length ? new Date(Math.min(...times)).getHours() : 0
+}
+
+// The log drawer and the food check dialog carry most of this page's
+// JavaScript (drawer, dialog, command menu), yet stay closed until asked for.
+// They load once the page is idle, so first paint and hydration skip them.
+const importFoodLog = () => import('#/components/FoodLog')
+const importShouldIEatThis = () => import('#/components/ShouldIEatThis')
+
+const num = (value: unknown) => {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : 0
+}
+
+/** The current local time, set after mount so server and client markup match. */
+function useNow(intervalMs = 60 * 1000) {
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => {
+    setNow(new Date())
+    const id = setInterval(() => setNow(new Date()), intervalMs)
+    return () => clearInterval(id)
+  }, [intervalMs])
+  return now
+}
+
+type MealGroup = {
+  meal: string
+  rows: Array<MealRow>
+  totals: MealTotals
+  verdict: ReturnType<typeof generateMealVerdict>
+}
+
+/** Groups entries by meal type and runs the rule checks for each meal. */
+function groupMeals(
+  entries: Array<FoodEntry>,
+  goal: number | null,
+): Array<MealGroup> {
+  const groups: Record<string, Array<FoodEntry>> = {}
+  for (const food of entries) {
+    const meal = food.mealType || 'snack'
+    ;(groups[meal] ??= []).push(food)
+  }
+  const known = MEAL_ORDER.filter((m) => Object.hasOwn(groups, m))
+  const other = Object.keys(groups).filter((m) => !MEAL_ORDER.includes(m))
+  return [...known, ...other].map((meal) => {
+    const foods = groups[meal]
+    const sums = foods.reduce(
+      (t, f) => ({
+        calories: t.calories + num(f.calories),
+        protein: t.protein + num(f.protein),
+        carbs: t.carbs + num(f.carbs),
+        fat: t.fat + num(f.fat),
+      }),
+      { calories: 0, protein: 0, carbs: 0, fat: 0 },
+    )
+    const totals: MealTotals = {
+      ...sums,
+      fiber: sumReported(foods.map((f) => f.fiber)),
+      sugar: sumReported(foods.map((f) => f.sugar)),
+    }
+    const verdict = generateMealVerdict({
+      category: meal as MealCategory,
+      calories: totals.calories,
+      protein: totals.protein,
+      carbs: totals.carbs,
+      fats: totals.fat,
+      fiber: totals.fiber.value,
+      sugar: totals.sugar.value,
+      fiberComplete: totals.fiber.complete,
+      sugarComplete: totals.sugar.complete,
+      hour: firstHour(foods),
+      goal,
+    })
+    return {
+      meal,
+      totals,
+      verdict,
+      rows: foods.map((f) => ({
+        id: f.id,
+        name: f.foodName,
+        quantity: num(f.quantity),
+        kcal: num(f.calories),
+        date: parseLoggedAt(f.loggedAt),
+      })),
+    }
+  })
+}
+
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** Ids that appeared in the log since the previous load, so new entries can be highlighted. */
+function useFreshIds(entries: Array<FoodEntry> | undefined) {
+  const known = useRef<Set<number> | null>(null)
+  const [fresh, setFresh] = useState<ReadonlySet<number>>(() => new Set())
+
+  useEffect(() => {
+    if (!entries) return
+    const ids = new Set(entries.map((entry) => entry.id))
+    const previous = known.current
+    known.current = ids
+    if (!previous) return
+    const added = [...ids].filter((id) => !previous.has(id))
+    if (added.length > 0) setFresh(new Set(added))
+  }, [entries])
+
+  return fresh
+}
+
+function RouteComponent() {
+  const now = useNow()
+  const foods = useFoodList()
+  const me = useRequireAuth()
+  const refreshFoods = useRefreshFoods()
+  const [logOpen, setLogOpen] = useState(false)
+  const [checkOpen, setCheckOpen] = useState(false)
+  const [opening, setOpening] = useState<string | null>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
+  const freshIds = useFreshIds(foods.data)
+  const [FoodLog, loadFoodLog] = useLazyComponent(importFoodLog)
+  const goalValue = num(me.data?.calorieGoal)
+  const goal = goalValue > 0 ? goalValue : null
+  const [ShouldIEatThis, loadShouldIEatThis] =
+    useLazyComponent(importShouldIEatThis)
+
+  const pageReady = foods.isSuccess && me.isSuccess
+  useEffect(() => {
+    if (!pageReady) return
+    return whenIdle(() => {
+      loadFoodLog().catch(() => {})
+      loadShouldIEatThis().catch(() => {})
+    })
+  }, [pageReady, loadFoodLog, loadShouldIEatThis])
+
+  const openPanel =
+    (
+      id: string,
+      ready: boolean,
+      load: (options: { reloadOnFailure: boolean }) => Promise<unknown>,
+      setOpen: typeof setLogOpen,
+    ) =>
+    (event: MouseEvent<HTMLElement>) => {
+      openerRef.current = event.currentTarget
+      if (ready) {
+        setOpen(true)
+        return
+      }
+      setOpening(id)
+      load({ reloadOnFailure: true })
+        .then(() => setOpen(true))
+        .catch(() => {})
+        .finally(() => setOpening(null))
+    }
+  const openLog = (id: string) =>
+    openPanel(id, !!FoodLog, loadFoodLog, setLogOpen)
+  const openCheck = openPanel(
+    'check',
+    !!ShouldIEatThis,
+    loadShouldIEatThis,
+    setCheckOpen,
+  )
+
+  const removeFood = async (id: number) => {
+    await api.food.delete(id)
+    await refreshFoods()
   }
 
-  const dateObj = new Date()
-  const day = dateObj.getDate().toString().padStart(2, '0')
-  const month = dateObj
-    .toLocaleDateString(undefined, { month: 'short' })
-    .toUpperCase()
-  const year = dateObj.getFullYear()
+  const day = useMemo(() => {
+    if (!now || !foods.data) return null
+    const todayKey = localDayKey(now)
+    const today: Array<FoodEntry> = []
+    const otherDays = new Map<string, Array<FoodEntry>>()
+    for (const food of foods.data) {
+      const date = parseLoggedAt(food.loggedAt)
+      const key = date ? localDayKey(date) : 'undated'
+      if (key === todayKey) today.push(food)
+      else otherDays.set(key, [...(otherDays.get(key) ?? []), food])
+    }
+    const sum = (field: keyof FoodEntry) =>
+      today.reduce((s, f) => s + num(f[field]), 0)
+    return {
+      today,
+      meals: groupMeals(today, goal),
+      totals: {
+        calories: sum('calories'),
+        protein: sum('protein'),
+        carbs: sum('carbs'),
+        fat: sum('fat'),
+        fiber: sumReported(today.map((f) => f.fiber)),
+        sugar: sumReported(today.map((f) => f.sugar)),
+      },
+      otherDays: [...otherDays.entries()]
+        .sort(([a], [b]) =>
+          a === 'undated' ? 1 : b === 'undated' ? -1 : b.localeCompare(a),
+        )
+        .map(([key, entries]) => ({
+          key,
+          entries,
+          meals: groupMeals(entries, goal),
+        })),
+    }
+  }, [now, foods.data, goal])
 
   return (
-    <div className="min-h-screen bg-[#FAFCF8] text-[#173A27] font-sans selection:bg-[#82B85A]/30 selection:text-[#173A27] antialiased relative overflow-hidden pb-32">
-      <div className="absolute -top-40 -right-40 w-150 h-150 bg-[#82B85A]/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
-      <div className="absolute top-[40%] -left-40 w-125 h-125 bg-[#805033]/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
-      <div className="absolute -bottom-40 right-[20%] w-100 h-100 bg-[#C6D896]/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <Navbar />
-        <main className="grow w-full max-w-350 mx-auto px-6 sm:px-8 lg:px-12 pt-32 lg:pt-40">
-          <header className="mb-16 md:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-8 relative z-20">
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#82B85A] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#82B85A]"></span>
-                </span>
-                <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#3F6B3A]">
-                  Live Rhythm Active
-                </p>
-              </div>
-              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tighter leading-[0.9] text-[#173A27]">
-                Metabolic <br className="hidden sm:block" />
-                <span className="relative inline-block mt-2 sm:mt-0">
-                  <span className="relative z-10 text-transparent bg-clip-text bg-linear-to-r from-[#173A27] to-[#805033]">
-                    Overview.
-                  </span>
-                  <svg
-                    className="absolute w-full h-4 -bottom-1 left-0 text-[#82B85A]/30 z-0"
-                    viewBox="0 0 100 10"
-                    preserveAspectRatio="none"
+    <>
+      <Navbar />
+      <main id="main-content" className="pt-(--shell-header-h) pb-10">
+        <div className="container-page">
+          {!now || foods.isPending ? (
+            <DashboardSkeleton />
+          ) : foods.isError || !day ? (
+            <LoadError
+              error={foods.error}
+              retrying={foods.isFetching}
+              onRetry={() => void foods.refetch()}
+            />
+          ) : (
+            <div className="animate-page-in">
+              <div className="grid grid-cols-1 pt-10 pb-10 md:grid-cols-12 md:gap-x-10 md:pt-14 md:pb-12 xl:gap-x-16">
+                <h1 className="type-title text-ink md:col-span-7 md:row-start-1 md:self-end">
+                  {dayHeading(now, now).weekday}, {dayHeading(now, now).date}
+                </h1>
+
+                <div className="order-3 grid grid-cols-2 gap-3 pt-8 md:order-none md:col-span-5 md:col-start-8 md:row-start-1 md:flex md:items-end md:justify-end md:self-end md:pt-0">
+                  <Button
+                    onClick={openLog('header')}
+                    loading={opening === 'header'}
                   >
-                    <path
-                      d="M0 5 Q 50 10 100 5"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      fill="none"
-                    />
-                  </svg>
-                </span>
-              </h1>
-            </div>
-            <div className="flex flex-col items-end text-right">
-              <div className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 mb-1">
-                Issue
-              </div>
-              <div className="flex items-baseline gap-2 font-mono">
-                <span className="text-4xl font-light tracking-tighter">
-                  {day}
-                </span>
-                <span className="text-xl font-bold text-[#3F6B3A]">
-                  {month}
-                </span>
-                <span className="text-xl text-gray-500">{year}</span>
-              </div>
-            </div>
-          </header>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
-            <div className="lg:col-span-12 group relative">
-              <div className="absolute inset-0 bg-white/40 rounded-[2.5rem] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-              <div className="relative bg-white/60 backdrop-blur-3xl rounded-[2.5rem] border border-white shadow-[0_20px_50px_rgba(23,58,39,0.03)] hover:shadow-[0_30px_60px_rgba(23,58,39,0.08)] transition-all duration-500 overflow-hidden">
-                <Goal key={`goal-${refreshKey}`} refreshKey={refreshKey} />
-              </div>
-            </div>
-            <div className="lg:col-span-5 relative group">
-              <div className="absolute -inset-1 bg-linear-to-br from-[#82B85A] to-[#173A27] rounded-[2.5rem] blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
-              <div className="relative h-full bg-[#173A27] text-white rounded-[2.5rem] p-8 sm:p-10 shadow-2xl overflow-hidden flex flex-col justify-between">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-[#204E35] rounded-full blur-3xl -mr-20 -mt-20 z-0"></div>
-                <div className="absolute bottom-0 left-0 w-40 h-40 bg-[#805033]/20 rounded-full blur-2xl -ml-10 -mb-10 z-0"></div>
-                <div className="relative z-10 mb-8">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/5 text-xl shadow-[0_0_15px_rgba(130,184,90,0.3)]">
-                      ⚡
-                    </div>
-                    <span className="px-3 py-1 bg-white/10 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase border border-white/10">
-                      Engine Active
-                    </span>
-                  </div>
-                  <h3 className="text-3xl font-black mb-3 tracking-tight">
-                    Decision
-                    <br />
-                    Engine
-                  </h3>
-                  <p className="text-sm text-gray-300 leading-relaxed max-w-[90%]">
-                    Assess metabolic friction before consumption. The system is
-                    awaiting your next input.
-                  </p>
+                    Log food
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={openCheck}
+                    loading={opening === 'check'}
+                  >
+                    Check a food
+                  </Button>
                 </div>
-                <div className="relative z-10 mt-auto bg-white/5 p-1 rounded-3xl border border-white/10 backdrop-blur-xl">
-                  <ShouldIEatThis onFoodLogged={handleRefresh} />
+
+                <div className="order-2 pt-8 md:order-none md:col-span-12 md:row-start-2 md:pt-10 xl:col-span-7">
+                  <Goal total={day.totals.calories} goal={goal} />
                 </div>
-              </div>
-            </div>
-            <div className="lg:col-span-7 relative group flex flex-col">
-              <div className="h-full bg-white rounded-[2.5rem] p-8 sm:p-10 border border-[#E2EEDB] shadow-[0_10px_40px_rgba(0,0,0,0.02)] hover:border-[#82B85A]/30 transition-colors duration-500 flex flex-col">
-                <div className="flex items-center justify-between mb-8 pb-6 border-b border-gray-100">
-                  <div>
-                    <h3 className="text-2xl font-extrabold text-[#173A27] tracking-tight">
-                      Metabolic Ledger
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-semibold">
-                      Chronological Intake Record
-                    </p>
-                  </div>
-                  <div className="w-10 h-10 rounded-full bg-[#F4F9F1] flex items-center justify-center text-[#3F6B3A]">
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                </div>
-                <div className="grow">
-                  <FoodLog
-                    key={`log-${refreshKey}`}
-                    refreshKey={refreshKey}
-                    onFoodAdded={handleRefresh}
+
+                <div className="order-4 pt-10 md:order-none md:col-span-12 md:row-start-3 xl:col-span-5 xl:col-start-8 xl:row-start-2 xl:self-end xl:pt-0">
+                  <MacroList
+                    protein={day.totals.protein}
+                    carbs={day.totals.carbs}
+                    fat={day.totals.fat}
+                    fiber={day.totals.fiber}
+                    sugar={day.totals.sugar}
                   />
                 </div>
               </div>
+
+              {day.today.length === 0 ? (
+                <section
+                  aria-labelledby="empty-heading"
+                  className="border-t border-ink py-12 md:py-16"
+                >
+                  <h2 id="empty-heading" className="type-heading text-ink">
+                    Nothing logged yet today
+                  </h2>
+                  <p className="type-lead measure mt-3 text-ink-soft">
+                    Log what you eat and it appears here, on a line through the
+                    day and grouped by meal, with Kalora's notes for each meal.
+                  </p>
+                  <Button
+                    className="mt-8"
+                    onClick={openLog('empty')}
+                    loading={opening === 'empty'}
+                  >
+                    Log your first food
+                  </Button>
+                </section>
+              ) : (
+                <>
+                  <DayLine
+                    now={now}
+                    entries={day.today.flatMap((f) => {
+                      const date = parseLoggedAt(f.loggedAt)
+                      return date
+                        ? [
+                            {
+                              id: f.id,
+                              name: f.foodName,
+                              kcal: num(f.calories),
+                              date,
+                            },
+                          ]
+                        : []
+                    })}
+                  />
+                  <MealGrid>
+                    {day.meals.map((group) => (
+                      <MealSection
+                        key={group.meal}
+                        title={capitalise(group.meal)}
+                        rows={group.rows}
+                        totals={group.totals}
+                        verdict={group.verdict}
+                        onRemove={removeFood}
+                        freshIds={freshIds}
+                      />
+                    ))}
+                  </MealGrid>
+                </>
+              )}
+
+              {day.otherDays.map(({ key, entries, meals }) => {
+                const sample = parseLoggedAt(entries[0].loggedAt)
+                const heading =
+                  key === 'undated' || !sample ? null : dayHeading(sample, now)
+                return (
+                  <section
+                    key={key}
+                    aria-labelledby={`day-${key}`}
+                    className="mt-4 border-t border-ink pt-10 md:pt-12"
+                  >
+                    <h2 id={`day-${key}`} className="type-heading text-ink">
+                      {heading
+                        ? `${heading.weekday}, ${heading.date}`
+                        : 'Entries without a readable time'}
+                    </h2>
+                    <p className="type-body measure mt-2 text-ink-soft">
+                      {heading
+                        ? `These entries came back with today's log but are dated ${heading.weekday} ${heading.date}, so they aren't counted in today's total.`
+                        : "These entries came back with today's log without a time Kalora can read, so they aren't counted in today's total."}
+                    </p>
+                    <MealGrid className="mt-10 border-t-0 pt-0 md:pt-0">
+                      {meals.map((group) => (
+                        <MealSection
+                          key={group.meal}
+                          title={capitalise(group.meal)}
+                          rows={group.rows}
+                          totals={group.totals}
+                          verdict={group.verdict}
+                          onRemove={removeFood}
+                          headingLevel="h3"
+                        />
+                      ))}
+                    </MealGrid>
+                  </section>
+                )
+              })}
+
+              <div className="mt-8 flex flex-col gap-3 border-t border-hairline pt-6 md:flex-row md:items-baseline md:justify-between md:gap-10">
+                {day.today.length > 0 || day.otherDays.length > 0 ? (
+                  <NotesDisclaimer />
+                ) : null}
+                <AccountData />
+              </div>
             </div>
-          </div>
-          <AccountData />
-        </main>
+          )}
+        </div>
+      </main>
+
+      {FoodLog ? (
+        <FoodLog
+          open={logOpen}
+          onOpenChange={setLogOpen}
+          onFoodAdded={refreshFoods}
+          returnFocusRef={openerRef}
+        />
+      ) : null}
+      {ShouldIEatThis ? (
+        <ShouldIEatThis
+          open={checkOpen}
+          onOpenChange={setCheckOpen}
+          onFoodLogged={refreshFoods}
+          returnFocusRef={openerRef}
+        />
+      ) : null}
+    </>
+  )
+}
+
+function MealGrid({
+  className,
+  children,
+}: {
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={cn('border-t border-ink pt-10 md:pt-12', className)}>
+      <div className="grid max-w-3xl grid-cols-1 gap-12 md:gap-14 xl:max-w-none xl:grid-cols-2 xl:gap-x-16">
+        {children}
       </div>
     </div>
+  )
+}
+
+function DashboardSkeleton() {
+  const block = 'bg-ink/8 motion-safe:animate-pulse'
+  return (
+    <div aria-busy="true" aria-live="polite">
+      <p className="sr-only">Loading today's log…</p>
+      <SlowServerNotice waiting className="pt-6" />
+      <div aria-hidden="true">
+        <div className="pt-10 md:pt-14">
+          <div
+            className={cn(
+              block,
+              'h-[clamp(2.375rem,1.9rem+1.5vw,3.375rem)] w-[min(26rem,80%)]',
+            )}
+          />
+        </div>
+        <div className="grid pt-8 pb-10 md:pt-10 md:pb-12 xl:grid-cols-12 xl:gap-x-16">
+          <div className="xl:col-span-7">
+            <div
+              className={cn(
+                block,
+                'h-[clamp(4.5rem,2.5rem+7vw,8.75rem)] w-[min(30rem,75%)]',
+              )}
+            />
+            <div className={cn(block, 'mt-5 h-6 w-56')} />
+            <div className={cn(block, 'mt-5 h-1.5 max-w-xl')} />
+          </div>
+          <div className="mt-10 grid grid-cols-3 gap-4 sm:grid-cols-5 xl:col-span-5 xl:mt-0 xl:self-end">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className={cn(block, 'h-14')} />
+            ))}
+          </div>
+        </div>
+        <div className="border-t border-ink pt-10 pb-12">
+          <div className={cn(block, 'h-16 w-full')} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LoadError({
+  error,
+  retrying,
+  onRetry,
+}: {
+  error: unknown
+  retrying: boolean
+  onRetry: () => void
+}) {
+  const signedOut = error instanceof ApiError && error.status === 401
+  return (
+    <section
+      aria-labelledby="load-error-heading"
+      className="grid gap-6 py-16 md:grid-cols-12 md:gap-10 md:py-24"
+    >
+      <h1 id="load-error-heading" className="type-title text-ink md:col-span-6">
+        {signedOut ? "You're signed out" : "Couldn't load today's log"}
+      </h1>
+      <div className="md:col-span-6 md:pt-3">
+        <p className="type-lead measure text-ink-soft">
+          {signedOut
+            ? 'Log in to see and add to your log.'
+            : 'Check your connection and try again. Nothing in your log has changed.'}
+        </p>
+        <div className="mt-8">
+          {signedOut ? (
+            <Link to="/login" className={buttonVariants()}>
+              Log in
+            </Link>
+          ) : (
+            <Button onClick={onRetry} loading={retrying}>
+              Try again
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }

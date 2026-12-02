@@ -1,7 +1,9 @@
 import {z} from "zod";
 
+const email = z.string().trim().toLowerCase().email("Invalid email format");
+
 export const registerSchema = z.object({
-  email: z.string().email("Invalid email format"),
+  email,
   userName: z
     .string()
     .min(3, "Username must be at least 3 characters")
@@ -30,7 +32,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email format"),
+  email,
   password: z.string().min(1, "Password is required"),
 });
 

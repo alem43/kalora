@@ -4,25 +4,45 @@ import bcrypt from "bcryptjs";
 import {db} from "../db/index.js";
 import {users, sessions, foodLogs} from "../db/schema.js";
 import {eq} from "drizzle-orm";
-import {createSession, hashPassword} from "../utils/auth-helpers.js";
+import {
+  createSession,
+  findUserByEmail,
+  hashPassword,
+  hashToken,
+  revokeSessions,
+  uniqueUserName,
+} from "../utils/auth-helpers.js";
 import {registerSchema, loginSchema} from "../utils/auth-validation.js";
 import {authMiddleware} from "../middleware/requireAuth.js";
 import {AppError} from "../middleware/errorHandler.js";
 import {OAuth2Client} from "google-auth-library";
 import {onboardingSchema} from "../utils/auth-validation.js";
 import {calculateCalorieGoal} from "../utils/calorie-calculator.js";
+import {RateLimiter, clientIp} from "../middleware/rateLimit.js";
+
+const MINUTE = 60 * 1000;
+// Failed password attempts, per address and per account. The per-account
+// limit holds even when an attacker spreads attempts over many addresses.
+const loginFailuresByIp = new RateLimiter(20, 15 * MINUTE);
+const loginFailuresByEmail = new RateLimiter(8, 15 * MINUTE);
+const registrationsByIp = new RateLimiter(10, 60 * MINUTE);
+const googleSignInsByIp = new RateLimiter(30, 15 * MINUTE);
+
+// Compared against when an email has no password, so a failed login takes
+// the same time whether or not the account exists.
+const UNUSED_HASH = bcrypt.hashSync(crypto.randomUUID(), 10);
 
 const authRoute = new Hono();
 
 authRoute.post("/register", async (c) => {
+  const ipKey = clientIp(c);
+  registrationsByIp.check(ipKey);
+  registrationsByIp.hit(ipKey);
+
   const body = await c.req.json();
   const data = registerSchema.parse(body);
 
-  const existingEmail = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, data.email))
-    .get();
+  const existingEmail = await findUserByEmail(data.email);
 
   if (existingEmail) {
     throw new AppError(400, "Email already exists", "EMAIL_EXISTS");
@@ -80,16 +100,24 @@ authRoute.post("/login", async (c) => {
   const body = await c.req.json();
   const data = loginSchema.parse(body);
 
-  const user = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, data.email))
-    .get();
+  const ipKey = clientIp(c);
+  const emailKey = data.email.toLowerCase();
+  loginFailuresByIp.check(ipKey);
+  loginFailuresByEmail.check(emailKey);
 
-  if (!user || !(await bcrypt.compare(data.password, user.passwordHash))) {
+  const user = await findUserByEmail(data.email);
+
+  const passwordMatches = await bcrypt.compare(
+    data.password,
+    user?.passwordHash || UNUSED_HASH,
+  );
+  if (!user?.passwordHash || !passwordMatches) {
+    loginFailuresByIp.hit(ipKey);
+    loginFailuresByEmail.hit(emailKey);
     throw new AppError(401, "Invalid credentials", "INVALID_CREDENTIALS");
   }
 
+  loginFailuresByEmail.reset(emailKey);
   await createSession(c, user.id);
 
   return c.json({
@@ -104,7 +132,7 @@ authRoute.post("/logout", async (c) => {
   const sessionToken = getCookie(c, "session");
 
   if (sessionToken) {
-    await db.delete(sessions).where(eq(sessions.token, sessionToken));
+    await db.delete(sessions).where(eq(sessions.token, hashToken(sessionToken)));
   }
 
   deleteCookie(c, "session", {path: "/", sameSite: "None", secure: true});
@@ -134,19 +162,33 @@ authRoute.get("/me", authMiddleware, async (c) => {
 });
 
 authRoute.post("/google", async (c) => {
+  const ipKey = clientIp(c);
+  googleSignInsByIp.check(ipKey);
+  googleSignInsByIp.hit(ipKey);
+
   const {credential} = await c.req.json();
 
   if (!credential) {
     throw new AppError(400, "No credential provided", "NO_CREDENTIAL");
   }
 
-  const client = new OAuth2Client(process.env.VITE_CLIENT_ID);
+  // Without an audience, verifyIdToken accepts tokens issued to any Google
+  // app, so a token from another site could sign its user in here.
+  const clientId = process.env.VITE_CLIENT_ID;
+  if (!clientId) {
+    throw new AppError(
+      500,
+      "Google sign-in is not configured",
+      "GOOGLE_NOT_CONFIGURED",
+    );
+  }
+  const client = new OAuth2Client(clientId);
 
   let payload;
   try {
     const ticket = await client.verifyIdToken({
       idToken: credential,
-      audience: process.env.VITE_CLIENT_ID,
+      audience: clientId,
     });
     payload = ticket.getPayload();
   } catch (err) {
@@ -157,11 +199,14 @@ authRoute.post("/google", async (c) => {
     throw new AppError(400, "No email in token", "NO_EMAIL");
   }
 
-  let user = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, payload.email))
-    .get();
+  // Accounts are matched by email, so an unverified address would let anyone
+  // who controls a Google account with that address into the Kalora account.
+  if (payload.email_verified !== true) {
+    throw new AppError(401, "Google email not verified", "EMAIL_NOT_VERIFIED");
+  }
+
+  const email = payload.email.toLowerCase();
+  let user = await findUserByEmail(email);
 
   if (!user) {
     const userId = crypto.randomUUID();
@@ -176,8 +221,8 @@ authRoute.post("/google", async (c) => {
 
     const newUser = {
       id: userId,
-      email: payload.email,
-      userName: payload.email.split("@")[0],
+      email,
+      userName: await uniqueUserName(email),
       passwordHash: "",
       gender: "other",
       age: 25,
@@ -193,6 +238,13 @@ authRoute.post("/google", async (c) => {
 
     await db.insert(users).values(newUser);
     user = newUser;
+  } else if (user.passwordHash) {
+    // Kalora doesn't verify emails, so whoever registered this address with a
+    // password may not own it. Google has verified it: the password is
+    // removed and every other session ends, so a pre-registered account
+    // can't be used to watch the owner's data.
+    await db.update(users).set({passwordHash: ""}).where(eq(users.id, user.id));
+    await revokeSessions(user.id);
   }
 
   await createSession(c, user.id);

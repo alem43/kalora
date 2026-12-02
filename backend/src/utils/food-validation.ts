@@ -9,6 +9,8 @@ export const createFoodLogSchema = z.object({
   protein: z.number().nonnegative().max(1000),
   carbs: z.number().nonnegative().max(1000),
   fat: z.number().nonnegative().max(1000),
+  fiber: z.number().nonnegative().max(1000).nullable().default(null),
+  sugar: z.number().nonnegative().max(1000).nullable().default(null),
   mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]).optional(),
   loggedAt: z.string().optional(),
 });

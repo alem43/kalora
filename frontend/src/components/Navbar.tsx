@@ -1,172 +1,197 @@
-﻿import React, { useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
-import logoImage from '../images/logo_image.png'
-import logoText from '../images/logo_text.png'
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import logoImage from '../images/logo_image.webp'
+import logoText from '../images/logo_text.webp'
 import { api } from '#/lib/api'
-import { queryClient } from '#/lib/query-client'
+import { useAuth } from '#/hooks/useAuth'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
-const Navbar = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+const voice = 'text-[0.9375rem] font-medium sm:text-base'
+
+// The active page changes fill as well as colour, so it never relies on colour alone.
+const navItem = cn(
+  voice,
+  'inline-flex h-11 items-center px-4 text-ink transition-colors duration-150 ease-soft hover:bg-tint data-[status=active]:bg-ink data-[status=active]:text-paper',
+)
+
+const tabItem =
+  'flex h-(--shell-tabbar-h) items-center justify-center text-base font-medium text-ink transition-colors duration-150 ease-soft focus-visible:-outline-offset-8 data-[status=active]:bg-ink data-[status=active]:text-paper data-[status=active]:focus-visible:outline-leaf'
+
+const Navbar = ({
+  hideSessionLinks = false,
+}: {
+  hideSessionLinks?: boolean
+}) => {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutFailed, setLogoutFailed] = useState(false)
 
-  const { data: user } = useQuery({
-    queryKey: ['auth'],
-    queryFn: api.auth.me,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-
-  const closeMenu = () => setIsMobileMenuOpen(false)
+  const { data: user, isPending } = useAuth()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const onLogin = pathname === '/login'
+  const onRegister = pathname === '/register'
 
   const handleLogout = async () => {
-    await api.auth.logout()
-    queryClient.removeQueries({ queryKey: ['auth'] })
-    closeMenu()
-    navigate({ to: '/login' })
+    setLoggingOut(true)
+    setLogoutFailed(false)
+    try {
+      await api.auth.logout()
+      queryClient.removeQueries()
+      navigate({ to: '/login' })
+    } catch {
+      setLoggingOut(false)
+      setLogoutFailed(true)
+    }
   }
 
-  return (
-    <header className="fixed top-4 left-0 right-0 z-50 px-4 md:px-6 pointer-events-none">
-      <div className="max-w-360 mx-auto pointer-events-auto">
-        <div className="bg-white/80 backdrop-blur-2xl border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl px-6 transition-all duration-500 hover:shadow-[0_8px_30px_rgb(130,184,90,0.08)] overflow-hidden">
-          <div className="h-16 flex justify-between items-center">
-            <Link
-              to="/"
-              onClick={closeMenu}
-              className="flex items-center space-x-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#82B85A] rounded-lg p-1"
-              aria-label="Kalora Home"
-            >
-              <div className="relative flex items-center justify-center w-8 h-8">
-                <div className="absolute inset-0 bg-[#82B85A] rounded-full blur-md opacity-0 group-hover:opacity-40 transition-opacity duration-500"></div>
-                <img
-                  src={logoImage}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-full h-full object-contain relative transform group-hover:rotate-12 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
-                />
-              </div>
-              <img
-                src={logoText}
-                alt="Kalora"
-                className="h-4 w-auto sm:block transform group-hover:translate-x-0.5 transition-transform duration-500"
-              />
-            </Link>
+  const logIn = (className?: string) => (
+    <Link
+      to="/login"
+      className={cn(
+        buttonVariants({ variant: 'ghost', size: 'sm' }),
+        voice,
+        'max-sm:px-3',
+        className,
+      )}
+    >
+      Log in
+    </Link>
+  )
 
-            <div className="hidden md:flex items-center space-x-4">
-              {user ? (
-                <>
-                  <Link
-                    to="/dashboard"
-                    className="text-[#173A27] font-bold text-sm tracking-wide hover:text-[#82B85A] transition-colors"
-                  >
-                    Dashboard
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="relative inline-flex items-center justify-center px-5 py-2.5 overflow-hidden font-bold text-white bg-[#173A27] rounded-xl group cursor-pointer"
-                  >
-                    <span className="absolute w-0 h-0 transition-all duration-500 ease-out bg-[#82B85A] rounded-full group-hover:w-56 group-hover:h-56"></span>
-                    <span className="relative text-sm tracking-wide">
-                      Logout
-                    </span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    className="text-[#173A27] font-bold text-sm tracking-wide hover:text-[#82B85A] transition-colors"
-                  >
-                    Log In
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="relative inline-flex items-center justify-center px-5 py-2.5 overflow-hidden font-bold text-white bg-[#173A27] rounded-xl group"
-                  >
-                    <span className="absolute w-0 h-0 transition-all duration-500 ease-out bg-[#82B85A] rounded-full group-hover:w-56 group-hover:h-56"></span>
-                    <span className="relative text-sm tracking-wide">
-                      Sign Up
-                    </span>
-                  </Link>
-                </>
-              )}
-            </div>
-            <button
-              className="md:hidden relative w-8 h-8 flex items-center justify-center text-[#173A27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#82B85A] rounded-lg"
-              onClick={() => setIsMobileMenuOpen((open) => !open)}
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-menu"
-              aria-label="Toggle menu"
-            >
-              <span
-                className={`absolute h-0.5 w-6 bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                  isMobileMenuOpen ? 'rotate-45' : '-translate-y-2'
-                }`}
-              />
-              <span
-                className={`absolute h-0.5 w-6 bg-current rounded-full transition-all duration-200 ${
-                  isMobileMenuOpen
-                    ? 'opacity-0 scale-x-0'
-                    : 'opacity-100 scale-x-100'
-                }`}
-              />
-              <span
-                className={`absolute h-0.5 w-6 bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                  isMobileMenuOpen ? '-rotate-45' : 'translate-y-2'
-                }`}
-              />
-            </button>
+  return (
+    <>
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          const main =
+            document.getElementById('main-content') ??
+            document.querySelector('main')
+          if (!main) return
+          event.preventDefault()
+          if (!main.hasAttribute('tabindex'))
+            main.setAttribute('tabindex', '-1')
+          main.focus()
+        }}
+        className="fixed top-3 left-4 z-60 -translate-y-24 border border-ink bg-ink px-5 py-3 text-base font-medium text-paper transition-transform duration-150 ease-soft focus-visible:translate-y-0"
+      >
+        Skip to main content
+      </a>
+
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-ink bg-background">
+        <div className="container-page flex h-(--shell-header-h) items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <div className="hidden md:flex md:items-center">
+            {user ? (
+              <nav aria-label="Main" className="flex items-center gap-1">
+                <Link to="/dashboard" className={navItem}>
+                  Today
+                </Link>
+                <Link to="/insights" className={navItem}>
+                  Insights
+                </Link>
+              </nav>
+            ) : isPending ||
+              hideSessionLinks ||
+              onLogin ||
+              onRegister ? null : (
+              logIn('-ml-3')
+            )}
           </div>
+
+          <Link
+            to="/"
+            aria-label="Kalora home"
+            className="-ml-1 flex shrink-0 items-center gap-2.5 p-1 pointer-coarse:min-h-11 md:ml-0 md:justify-self-center md:gap-3.5"
+          >
+            <img
+              src={logoImage}
+              alt=""
+              aria-hidden="true"
+              width={120}
+              height={155}
+              className="h-8 w-auto md:h-10"
+            />
+            <img
+              src={logoText}
+              alt="Kalora"
+              width={330}
+              height={129}
+              className="h-5 w-auto md:h-6"
+            />
+          </Link>
 
           <div
-            id="mobile-menu"
-            className={`md:hidden grid transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-              isMobileMenuOpen
-                ? 'grid-rows-[1fr] opacity-100'
-                : 'grid-rows-[0fr] opacity-0'
-            }`}
+            key={isPending ? 'pending' : user ? 'in' : 'out'}
+            className="flex items-center justify-end gap-1 duration-200 animate-in fade-in-0 sm:gap-2 md:justify-self-end"
           >
-            <nav className="min-h-0 overflow-hidden flex flex-col gap-1 pt-1 pb-5 border-t border-[#173A27]/10 mt-1">
-              {user ? (
-                <>
-                  <Link
-                    to="/dashboard"
-                    onClick={closeMenu}
-                    className="text-[#173A27] font-bold text-sm tracking-wide py-3 hover:text-[#82B85A] transition-colors"
-                  >
-                    Dashboard
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="mt-2 w-full text-center px-5 py-2.5 font-bold text-sm text-white bg-[#173A27] rounded-xl hover:bg-[#82B85A] transition-colors"
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    onClick={closeMenu}
-                    className="text-[#173A27] font-bold text-sm tracking-wide py-3 hover:text-[#82B85A] transition-colors"
-                  >
-                    Log In
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={closeMenu}
-                    className="mt-2 w-full text-center px-5 py-2.5 font-bold text-sm text-white bg-[#173A27] rounded-xl hover:bg-[#82B85A] transition-colors"
-                  >
-                    Sign Up
-                  </Link>
-                </>
-              )}
-            </nav>
+            {isPending || (hideSessionLinks && !user) ? null : user ? (
+              <Button
+                variant={logoutFailed ? 'destructive' : 'outline'}
+                size="sm"
+                loading={loggingOut}
+                onClick={handleLogout}
+                className={cn(voice, 'max-sm:px-3')}
+              >
+                {logoutFailed ? 'Retry log out' : 'Log out'}
+              </Button>
+            ) : onRegister ? (
+              <Link
+                to="/login"
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                  voice,
+                  'max-sm:px-3',
+                )}
+              >
+                Log in
+              </Link>
+            ) : (
+              <>
+                {onLogin ? null : logIn('md:hidden')}
+                <Link
+                  to="/register"
+                  className={cn(
+                    buttonVariants({
+                      variant: onLogin ? 'outline' : 'default',
+                      size: 'sm',
+                    }),
+                    voice,
+                    'max-sm:px-3',
+                  )}
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {user
+        ? createPortal(
+            <nav
+              aria-label="Main"
+              data-shell-tabbar=""
+              className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-ink bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+            >
+              <Link to="/dashboard" className={tabItem}>
+                Today
+              </Link>
+              <Link to="/insights" className={tabItem}>
+                Insights
+              </Link>
+            </nav>,
+            document.body,
+          )
+        : null}
+
+      <p role="status" className="sr-only">
+        {logoutFailed ? "Couldn't log out. Try again." : ''}
+      </p>
+    </>
   )
 }
 

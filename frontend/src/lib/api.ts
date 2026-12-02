@@ -1,3 +1,5 @@
+import type { MealCategory } from '#/lib/verdicts'
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8787'
 
 export interface ApiErrorResponse {
@@ -19,8 +21,33 @@ export type InsightsResponse = {
   }
 }
 
+/** A food from USDA FoodData Central search. Nutrient values are per 100 g. */
+export type UsdaFood = {
+  fdcId: number
+  description: string
+  dataType?: string
+  foodNutrients?: Array<{ nutrientId: number; value?: number | null }>
+}
+
+export type FoodSearchResponse = { foods?: Array<UsdaFood> }
+
+export type NewFoodEntry = {
+  foodName: string
+  quantity: number
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+  /** Omitted when USDA does not report it for the food. */
+  fiber?: number
+  sugar?: number
+  mealType: MealCategory
+  loggedAt: Date
+}
+
 export class ApiError extends Error {
   constructor(
+    /** HTTP status, or 0 when the request never got a response. */
     public status: number,
     public code: string,
     public details?: Array<{ path: string; message: string }>,
@@ -30,43 +57,69 @@ export class ApiError extends Error {
   }
 }
 
+function parseJson(text: string): unknown {
+  if (!text) return undefined
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
 async function request<T>(
   endpoint: string,
-  options: RequestInit = {},
+  { headers, ...options }: RequestInit = {},
 ): Promise<T> {
-  const url = `${API_URL}${endpoint}`
+  const method = (options.method ?? 'GET').toUpperCase()
+  // A Content-Type of application/json makes a cross-origin GET "non-simple",
+  // which costs a CORS preflight round trip on every read. Mutating requests
+  // keep it, bodiless or not, so the API sees exactly what it saw before.
+  const jsonHeader: HeadersInit =
+    method === 'GET' || method === 'HEAD'
+      ? {}
+      : { 'Content-Type': 'application/json' }
 
+  let response: Response
   try {
-    const response = await fetch(url, {
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
+    response = await fetch(`${API_URL}${endpoint}`, {
       ...options,
+      credentials: 'include',
+      headers: { ...jsonHeader, ...headers },
     })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      const errorData = data as ApiErrorResponse
-      throw new ApiError(
-        response.status,
-        errorData.code || 'ERROR',
-        errorData.details,
-      )
-    }
-
-    return data as T
   } catch (error) {
-    if (error instanceof ApiError) {
+    if (error instanceof DOMException && error.name === 'AbortError')
       throw error
-    }
-    if (error instanceof SyntaxError) {
-      throw new ApiError(500, 'PARSE_ERROR')
-    }
-    throw new ApiError(500, 'NETWORK_ERROR')
+    throw new ApiError(0, 'NETWORK_ERROR')
   }
+
+  let text: string
+  try {
+    text = await response.text()
+  } catch {
+    throw new ApiError(response.status, 'NETWORK_ERROR')
+  }
+  const data = parseJson(text)
+
+  if (!response.ok) {
+    const body = data as Partial<ApiErrorResponse> | undefined
+    throw new ApiError(
+      response.status,
+      body?.code || 'HTTP_ERROR',
+      body?.details,
+    )
+  }
+
+  if (data === undefined && text) {
+    throw new ApiError(response.status, 'PARSE_ERROR')
+  }
+
+  return data as T
+}
+
+export type GoogleLoginResponse = {
+  needsOnboarding?: boolean
+  email?: string
+  userName?: string
 }
 
 export type MeResponse = {
@@ -80,48 +133,59 @@ export type MeResponse = {
 export const api = {
   auth: {
     register: (data: unknown) =>
-      request('/auth/register', {
+      request<unknown>('/auth/register', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
-    login: (data: unknown) =>
-      request('/auth/login', {
+    login: (data: { email: string; password: string }) =>
+      request<unknown>('/auth/login', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
     logout: () =>
-      request('/auth/logout', {
+      request<unknown>('/auth/logout', {
         method: 'POST',
       }),
-    me: () => request<MeResponse>('/auth/me'),
+    me: ({ signal }: { signal?: AbortSignal } = {}) =>
+      request<MeResponse>('/auth/me', { signal }),
     googleLogin: (data: { credential: string }) =>
-      request('/auth/google', {
+      request<GoogleLoginResponse>('/auth/google', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
     exportData: () => request<unknown>('/auth/export'),
-    deleteAccount: () => request('/auth/me', { method: 'DELETE' }),
+    deleteAccount: () => request<unknown>('/auth/me', { method: 'DELETE' }),
     completeOnboarding: (data: unknown) =>
-      request('/auth/onboarding', {
+      request<unknown>('/auth/onboarding', {
         method: 'PATCH',
         body: JSON.stringify(data),
       }),
   },
   food: {
-    list: () => request('/food'),
-    create: (data: unknown) =>
-      request('/food', {
+    list: ({ signal }: { signal?: AbortSignal } = {}) =>
+      request<unknown>('/food', { signal }),
+    create: (data: NewFoodEntry) =>
+      request<unknown>('/food', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
     delete: (id: number) =>
-      request(`/food/${id}`, {
+      request<unknown>(`/food/${id}`, {
         method: 'DELETE',
       }),
-    insights: () => request<InsightsResponse>('/food/insights'),
-    search: (q: string, types = 'Foundation,SR Legacy') =>
-      request<{ foods: any[] }>(
+    insights: ({ signal }: { signal?: AbortSignal } = {}) =>
+      request<InsightsResponse>(
+        `/food/insights?${new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone }).toString()}`,
+        { signal },
+      ),
+    search: (
+      q: string,
+      types = 'Foundation,SR Legacy',
+      { signal }: { signal?: AbortSignal } = {},
+    ) =>
+      request<FoodSearchResponse>(
         `/food/search?${new URLSearchParams({ q, types }).toString()}`,
+        { signal },
       ),
   },
 }

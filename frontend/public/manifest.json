@@ -3,13 +3,18 @@
   "name": "Kalora",
   "icons": [
     {
-      "src": "logo512.png",
+      "src": "/logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/logo512.png",
       "type": "image/png",
       "sizes": "512x512"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#FAFCF8",
+  "background_color": "#FAFCF8"
 }

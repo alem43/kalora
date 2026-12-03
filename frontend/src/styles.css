@@ -40,7 +40,6 @@
   line-gap-override: 0%;
 }
 
-<<<<<<< HEAD
 @font-face {
   font-family: 'Instrument Serif Fallback';
   src: local('Times New Roman'), local('Liberation Serif'), local('Times');
@@ -48,14 +47,14 @@
   ascent-override: 121.24%;
   descent-override: 37.96%;
   line-gap-override: 0%;
-=======
+}
+
 html,
 body,
 #app {
   min-height: 100%;
   scroll-behavior: smooth;
   scrollbar-color: #1b453369, #1b4533;
->>>>>>> aad7f35 (Scrollbar fix)
 }
 
 :root {
@@ -433,5 +432,3 @@ body,
   color: #1b4533;
   background-color: #1b4533;
 }
-
-

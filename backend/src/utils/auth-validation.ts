@@ -38,8 +38,8 @@ export const loginSchema = z.object({
 
 export const onboardingSchema = z.object({
   gender: z.enum(["male", "female", "other"]),
-  age: z.number().min(13).max(120),
-  height: z.number().min(100).max(250),
+  age: z.number().int().min(13).max(120),
+  height: z.number().int().min(100).max(250),
   weight: z.number().min(30).max(300),
   goalWeight: z.number().min(30).max(300).optional(),
   activityLevel: z.enum([
@@ -55,3 +55,13 @@ export const onboardingSchema = z.object({
 export type OnboardingSchema = z.infer<typeof onboardingSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export const forgotPasswordSchema = z.object({email});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(200),
+});

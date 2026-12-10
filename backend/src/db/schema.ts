@@ -58,3 +58,19 @@ export const sessions = sqliteTable(
     userIdIdx: index("sessions_user_id_idx").on(table.userId),
   }),
 );
+
+// One-time password reset links. Only the SHA-256 of the token is stored; rows
+// are deleted when used or when a newer reset succeeds.
+export const passwordResets = sqliteTable(
+  "password_resets",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, {onDelete: "cascade"}),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => ({
+    userIdIdx: index("password_resets_user_id_idx").on(table.userId),
+  }),
+);

@@ -175,6 +175,10 @@ function RouteComponent() {
             policy;
           </li>
           <li>
+            Resend, our email provider, which receives your email address and
+            username only when you ask for a password reset link;
+          </li>
+          <li>
             The U.S. Department of Agriculture's FoodData Central service, for
             food search queries as described above.
           </li>

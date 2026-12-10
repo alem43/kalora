@@ -2,17 +2,25 @@ import {Hono} from "hono";
 import {setCookie, deleteCookie, getCookie} from "hono/cookie";
 import bcrypt from "bcryptjs";
 import {db} from "../db/index.js";
-import {users, sessions, foodLogs} from "../db/schema.js";
+import {users, sessions, foodLogs, passwordResets} from "../db/schema.js";
 import {eq} from "drizzle-orm";
+import {randomBytes} from "node:crypto";
 import {
   createSession,
   findUserByEmail,
   hashPassword,
   hashToken,
   revokeSessions,
+  SESSION_COOKIE_BASE,
   uniqueUserName,
 } from "../utils/auth-helpers.js";
-import {registerSchema, loginSchema} from "../utils/auth-validation.js";
+import {
+  registerSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from "../utils/auth-validation.js";
+import {sendEmail, passwordResetEmail} from "../utils/email.js";
 import {authMiddleware} from "../middleware/requireAuth.js";
 import {AppError} from "../middleware/errorHandler.js";
 import {OAuth2Client} from "google-auth-library";
@@ -27,6 +35,12 @@ const loginFailuresByIp = new RateLimiter(20, 15 * MINUTE);
 const loginFailuresByEmail = new RateLimiter(8, 15 * MINUTE);
 const registrationsByIp = new RateLimiter(10, 60 * MINUTE);
 const googleSignInsByIp = new RateLimiter(30, 15 * MINUTE);
+const resetRequestsByIp = new RateLimiter(10, 60 * MINUTE);
+const resetRequestsByEmail = new RateLimiter(3, 60 * MINUTE);
+const resetAttemptsByIp = new RateLimiter(20, 15 * MINUTE);
+
+const RESET_TTL_MS = 30 * MINUTE;
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 // Compared against when an email has no password, so a failed login takes
 // the same time whether or not the account exists.
@@ -135,7 +149,7 @@ authRoute.post("/logout", async (c) => {
     await db.delete(sessions).where(eq(sessions.token, hashToken(sessionToken)));
   }
 
-  deleteCookie(c, "session", {path: "/", sameSite: "None", secure: true});
+  deleteCookie(c, "session", SESSION_COOKIE_BASE);
   return c.json({message: "Logged out"});
 });
 
@@ -174,7 +188,8 @@ authRoute.post("/google", async (c) => {
 
   // Without an audience, verifyIdToken accepts tokens issued to any Google
   // app, so a token from another site could sign its user in here.
-  const clientId = process.env.VITE_CLIENT_ID;
+  // GOOGLE_CLIENT_ID is preferred; VITE_CLIENT_ID still works for existing deployments.
+  const clientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_CLIENT_ID;
   if (!clientId) {
     throw new AppError(
       500,
@@ -254,6 +269,84 @@ authRoute.post("/google", async (c) => {
     email: user.email,
     userName: user.userName,
     needsOnboarding: !user.onboardingCompleted,
+  });
+});
+
+// Same answer whether or not the account exists, so the form can't be used to
+// find out who has an account. The email is sent in the background so the
+// response time doesn't give it away either.
+authRoute.post("/forgot-password", async (c) => {
+  const ipKey = clientIp(c);
+  resetRequestsByIp.check(ipKey);
+  resetRequestsByIp.hit(ipKey);
+
+  const {email} = forgotPasswordSchema.parse(await c.req.json());
+  const response = {
+    message: "If an account uses that email, a reset link is on its way.",
+  };
+
+  if (resetRequestsByEmail.blocked(email)) return c.json(response);
+  resetRequestsByEmail.hit(email);
+
+  const user = await findUserByEmail(email);
+  if (!user) return c.json(response);
+
+  const token = randomBytes(32).toString("base64url");
+  await db.delete(passwordResets).where(eq(passwordResets.userId, user.id));
+  await db.insert(passwordResets).values({
+    tokenHash: hashToken(token),
+    userId: user.id,
+    createdAt: Date.now(),
+  });
+
+  // A fragment, not a query string: it never reaches server or CDN logs.
+  const link = `${FRONTEND_URL}/reset-password#token=${token}`;
+  sendEmail({to: user.email, ...passwordResetEmail(link, user.userName)}).catch(
+    (err) => console.error("Password reset email failed:", err),
+  );
+
+  return c.json(response);
+});
+
+authRoute.post("/reset-password", async (c) => {
+  const ipKey = clientIp(c);
+  resetAttemptsByIp.check(ipKey);
+  resetAttemptsByIp.hit(ipKey);
+
+  const {token, password} = resetPasswordSchema.parse(await c.req.json());
+  const reset = await db
+    .select()
+    .from(passwordResets)
+    .where(eq(passwordResets.tokenHash, hashToken(token)))
+    .get();
+
+  if (!reset || Date.now() - reset.createdAt > RESET_TTL_MS) {
+    if (reset) {
+      await db.delete(passwordResets).where(eq(passwordResets.tokenHash, reset.tokenHash));
+    }
+    throw new AppError(
+      400,
+      "This reset link is invalid or has expired. Ask for a new one.",
+      "INVALID_RESET_TOKEN",
+    );
+  }
+
+  const user = await db.select().from(users).where(eq(users.id, reset.userId)).get();
+  if (!user) throw new AppError(400, "This reset link is invalid.", "INVALID_RESET_TOKEN");
+
+  await db.batch([
+    db.update(users).set({passwordHash: await hashPassword(password)}).where(eq(users.id, user.id)),
+    db.delete(passwordResets).where(eq(passwordResets.userId, user.id)),
+    db.delete(sessions).where(eq(sessions.userId, user.id)),
+  ]);
+  loginFailuresByEmail.reset(user.email);
+  await createSession(c, user.id);
+
+  return c.json({
+    id: user.id,
+    email: user.email,
+    userName: user.userName,
+    createdAt: user.createdAt,
   });
 });
 
@@ -338,11 +431,12 @@ authRoute.delete("/me", authMiddleware, async (c) => {
 
   await db.batch([
     db.delete(foodLogs).where(eq(foodLogs.userId, userId)),
+    db.delete(passwordResets).where(eq(passwordResets.userId, userId)),
     db.delete(sessions).where(eq(sessions.userId, userId)),
     db.delete(users).where(eq(users.id, userId)),
   ]);
 
-  deleteCookie(c, "session", {path: "/", sameSite: "None", secure: true});
+  deleteCookie(c, "session", SESSION_COOKIE_BASE);
   return c.json({message: "Account deleted"});
 });
 

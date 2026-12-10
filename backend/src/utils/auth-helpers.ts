@@ -6,9 +6,21 @@ import {and, eq, lt, sql} from "drizzle-orm";
 import {db} from "../db/index.js";
 import {sessions, users} from "../db/schema.js";
 
+/**
+ * With PROXY_SECRET set, the frontend proxies /api to this server, so the
+ * cookie belongs to the frontend's own site and SameSite=Lax works in every
+ * browser. Without it the frontend calls this server cross-site, which needs
+ * SameSite=None (and is blocked by Safari and Brave).
+ */
+export const SESSION_COOKIE_BASE = {
+  path: "/",
+  secure: true,
+  sameSite: process.env.PROXY_SECRET ? ("Lax" as const) : ("None" as const),
+};
+
 const COOKIE_CONFIG = {
   httpOnly: true,
-  sameSite: "None" as const,
+  sameSite: SESSION_COOKIE_BASE.sameSite,
   secure: true,
   path: "/",
   maxAge: 60 * 60 * 24 * 7,

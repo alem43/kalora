@@ -153,6 +153,16 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(data),
       }),
+    forgotPassword: (data: { email: string }) =>
+      request<{ message: string }>('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    resetPassword: (data: { token: string; password: string }) =>
+      request<unknown>('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
     exportData: () => request<unknown>('/auth/export'),
     deleteAccount: () => request<unknown>('/auth/me', { method: 'DELETE' }),
     completeOnboarding: (data: unknown) =>
@@ -162,8 +172,18 @@ export const api = {
       }),
   },
   food: {
-    list: ({ signal }: { signal?: AbortSignal } = {}) =>
-      request<unknown>('/food', { signal }),
+    /** Entries logged in [from, to). Without bounds, the whole history. */
+    list: ({
+      signal,
+      from,
+      to,
+    }: { signal?: AbortSignal; from?: Date; to?: Date } = {}) => {
+      const params = new URLSearchParams()
+      if (from) params.set('from', from.toISOString())
+      if (to) params.set('to', to.toISOString())
+      const query = params.toString()
+      return request<unknown>(query ? `/food?${query}` : '/food', { signal })
+    },
     create: (data: NewFoodEntry) =>
       request<unknown>('/food', {
         method: 'POST',

@@ -10,8 +10,29 @@ pnpm build
 ```
 
 Environment: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `FRONTEND_URL`,
-`VITE_CLIENT_ID` (Google client ID, required for Google sign-in) and,
+`GOOGLE_CLIENT_ID` (Google client ID, required for Google sign-in; the old name `VITE_CLIENT_ID` still works) and,
 optionally, `USDA_API_KEY` (only used when the local food index has no match).
+
+Password reset emails use [Resend](https://resend.com): `RESEND_API_KEY` and
+`EMAIL_FROM` (for example `Kalora <no-reply@your-domain.com>`). Without a
+verified domain, Resend's shared sender `onboarding@resend.dev` only delivers to
+the Resend account's own address. Without `RESEND_API_KEY`, reset requests are
+accepted but no email is sent. The `password_resets` table is created on
+startup if it's missing (same SQL as `drizzle/0009_*.sql`).
+
+## Deploying behind the frontend's /api proxy
+
+Safari and Brave block the cross-site session cookie, so in production the
+frontend proxies `/api/*` to this server (see `frontend/vite.config.ts`).
+
+- Vercel (frontend): `VITE_API_URL=/api`,
+  `API_PROXY_TARGET=https://<this-service>.onrender.com`,
+  `API_PROXY_SECRET=<random string>`
+- Render (this API): `PROXY_SECRET=<the same string>`
+
+With `PROXY_SECRET` set, the session cookie is `SameSite=Lax` and rate limits
+use Vercel's `X-Real-IP`, trusted only on requests that carry the secret.
+Deploy the frontend first, then add `PROXY_SECRET` here.
 
 ## Food data
 

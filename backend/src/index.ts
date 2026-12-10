@@ -8,6 +8,7 @@ import authRoute from "./routes/auth-route.js";
 import {csrfProtection} from "./middleware/csrf.js";
 import {AppError} from "./middleware/errorHandler.js";
 import type {Variables} from "./types/hono.js";
+import {ensureSchema} from "./db/ensure.js";
 
 const app = new Hono<{
   Variables: Variables;
@@ -80,6 +81,8 @@ app.onError((err, c) => {
     },
   });
 });
+
+ensureSchema().catch((err) => console.error("Schema check failed:", err));
 
 serve(
   {

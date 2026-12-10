@@ -1,7 +1,7 @@
 import {Hono} from "hono";
 import {db} from "../db/index.js";
 import {foodLogs} from "../db/schema.js";
-import {eq, and, gte} from "drizzle-orm";
+import {eq, and, gte, lt, asc} from "drizzle-orm";
 import {authMiddleware} from "../middleware/requireAuth.js";
 import {createFoodLogSchema} from "../utils/food-validation.js";
 import {AppError} from "../middleware/errorHandler.js";
@@ -61,12 +61,32 @@ function localParts(date: Date, timeZone: string) {
   };
 }
 
+function parseBound(raw: string | undefined, name: string) {
+  if (raw === undefined) return undefined;
+  const date = new Date(raw);
+  if (raw.length > 40 || Number.isNaN(date.getTime())) {
+    throw new AppError(400, `Invalid ${name} date`, "INVALID_DATE");
+  }
+  return date;
+}
+
+// The dashboard asks for one local day with ?from=&to= (ISO timestamps, `to`
+// exclusive). Without bounds the whole history is returned, newest last.
 food.get("/", async (c) => {
   const userId = c.get("userId");
+  const from = parseBound(c.req.query("from"), "from");
+  const to = parseBound(c.req.query("to"), "to");
   const logs = await db
     .select()
     .from(foodLogs)
-    .where(eq(foodLogs.userId, userId))
+    .where(
+      and(
+        eq(foodLogs.userId, userId),
+        from ? gte(foodLogs.loggedAt, from) : undefined,
+        to ? lt(foodLogs.loggedAt, to) : undefined,
+      ),
+    )
+    .orderBy(asc(foodLogs.loggedAt))
     .all();
   return c.json(logs);
 });

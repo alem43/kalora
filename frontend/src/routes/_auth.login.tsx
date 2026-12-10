@@ -117,6 +117,12 @@ function RouteComponent() {
               id="password-error"
               message={errors.password?.message}
             />
+            <Link
+              to="/forgot-password"
+              className="link-inline self-start text-[0.9375rem]"
+            >
+              Forgot your password?
+            </Link>
           </div>
           <Button type="submit" loading={isSubmitting} className="w-full">
             Log in

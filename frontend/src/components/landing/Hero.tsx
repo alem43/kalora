@@ -3,7 +3,7 @@ import { MOTION_QUERY, driveWhen, range, smooth } from '#/lib/stage'
 import { cn } from '@/lib/utils'
 import { Actions } from './Actions'
 import { LandingPhoto } from './LandingPhoto'
-import { burger } from './photos'
+import { HERO_SIZES, burger } from './photos'
 
 const heroHeight =
   'min-h-[max(40rem,calc(100svh-var(--shell-header-h)))] md:min-h-[max(42rem,calc(100svh-var(--shell-header-h)))] lg:min-h-[max(35rem,calc(100svh-var(--shell-header-h)))]'
@@ -56,7 +56,7 @@ export function Hero() {
             photo={burger}
             priority
             decorative
-            sizes="(min-width: 64rem) 62vw, 100vw"
+            sizes={HERO_SIZES}
             mobileSizes="100vw"
             className="absolute inset-0 size-full object-cover object-[50%_58%] lg:inset-auto lg:right-[-4%] lg:bottom-[-4%] lg:h-auto lg:w-[min(62%,calc(max(35rem,100svh-var(--shell-header-h))*1.084))] lg:mask-intersect lg:mask-[linear-gradient(90deg,transparent,#000_30%),linear-gradient(180deg,transparent,#000_25%)]"
           />

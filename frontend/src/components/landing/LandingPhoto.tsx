@@ -1,7 +1,5 @@
 import type { Photo } from './photos'
-import { fallbackSrc, srcSet } from './photos'
-
-const PHONE = '(max-width: 47.999rem)'
+import { PHONE, fallbackSrc, srcSet } from './photos'
 
 type LandingPhotoProps = {
   photo: Photo

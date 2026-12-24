@@ -90,7 +90,7 @@ const config = defineConfig(({ mode }) => {
         },
       }),
       tailwindcss(),
-      tanstackStart(),
+      tanstackStart({ server: { build: { inlineCss: true } } }),
       viteReact(),
     ],
   };

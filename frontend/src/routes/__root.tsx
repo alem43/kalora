@@ -8,7 +8,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { ErrorPage, NotFoundPage } from '#/components/StatusPage'
 
-import appCss from '../styles.css?url'
+import '../styles.css'
 import asapLatinWoff2 from '@fontsource-variable/asap/files/asap-latin-wght-normal.woff2?url'
 import amaranteLatinWoff2 from '@fontsource/amarante/files/amarante-latin-400-normal.woff2?url'
 
@@ -46,10 +46,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',
-      },
-      {
-        rel: 'stylesheet',
-        href: appCss,
       },
       {
         rel: 'icon',

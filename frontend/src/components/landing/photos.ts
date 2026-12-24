@@ -69,3 +69,21 @@ export const croissant: Photo = {
  * pexels.com/photo/sliced-brown-meat-on-black-surface-6107766. The slate board
  * is the one under the burger, with the burger painted out.
  */
+
+export const PHONE = '(max-width: 47.999rem)'
+
+export const HERO_SIZES =
+  '(min-width: 64rem) min(62vw, max(38rem, 108vh - 5rem)), 100vw'
+
+export const heroPreloads = [
+  { crop: burger.mobile!, media: PHONE, imageSizes: '100vw' },
+  { crop: burger.crop, media: '(min-width: 48rem)', imageSizes: HERO_SIZES },
+].map(({ crop, media, imageSizes }) => ({
+  rel: 'preload',
+  as: 'image',
+  type: 'image/avif',
+  media,
+  imageSrcSet: srcSet(crop, 'avif'),
+  imageSizes,
+  fetchPriority: 'high' as const,
+}))

@@ -59,6 +59,7 @@ export function Footer() {
               alt=""
               width={120}
               height={155}
+              loading="lazy"
               className="h-8.5 w-auto"
             />
             <img
@@ -66,6 +67,7 @@ export function Footer() {
               alt="Kalora"
               width={330}
               height={129}
+              loading="lazy"
               className="h-5 w-auto"
             />
           </span>

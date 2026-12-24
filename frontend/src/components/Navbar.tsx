@@ -111,6 +111,7 @@ const Navbar = ({
               aria-hidden="true"
               width={120}
               height={155}
+              fetchPriority="low"
               className="h-8 w-auto md:h-10"
             />
             <img
@@ -118,6 +119,7 @@ const Navbar = ({
               alt="Kalora"
               width={330}
               height={129}
+              fetchPriority="low"
               className="h-5 w-auto md:h-6"
             />
           </Link>

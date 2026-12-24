@@ -65,8 +65,6 @@ function RouteComponent() {
     try {
       const res = await api.auth.googleLogin({ credential })
       if (res.needsOnboarding) {
-        // Clearing the cache refetches the session while this page is still
-        // mounted; without this the dashboard redirect could win the race.
         setOnboarding(true)
         queryClient.removeQueries()
         void navigate({ to: '/register', search: { onboarding: true } })

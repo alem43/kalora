@@ -1,4 +1,3 @@
-# Local tools
 /gitleaks
 node_modules/
 .env

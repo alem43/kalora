@@ -5,14 +5,10 @@ const PHONE = '(max-width: 47.999rem)'
 
 type LandingPhotoProps = {
   photo: Photo
-  /** Rendered width at desktop sizes, as a `sizes` value. */
   sizes: string
-  /** Rendered width of the phone crop, as a `sizes` value. */
   mobileSizes?: string
   className?: string
-  /** Load immediately and at high priority. Only for the first screen. */
   priority?: boolean
-  /** Decorative when the surrounding text already describes the food. */
   decorative?: boolean
 }
 

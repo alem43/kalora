@@ -2,10 +2,6 @@ import { cn } from '@/lib/utils'
 
 const STRIP = [...'0123456789']
 
-/**
- * A number in Amarante with one fixed-width cell per digit, so it can count
- * without shaking. When the number changes, each digit rolls to its new place.
- */
 export function Digits({
   value,
   className,
@@ -18,7 +14,6 @@ export function Digits({
       <span className="sr-only">{value}</span>
       <span aria-hidden="true">
         {[...value].map((char, i) => {
-          // Counted from the right, so a digit keeps its cell when the number grows.
           const key = value.length - i
           if (!STRIP.includes(char))
             return (
@@ -28,7 +23,6 @@ export function Digits({
             )
           return (
             <span key={key} className="digit-roll digit-cell">
-              {/* Holds the width and the baseline; the strip rolls over it. */}
               <span className="invisible">0</span>
               <span>
                 <span style={{ transform: `translateY(-${char}0%)` }}>

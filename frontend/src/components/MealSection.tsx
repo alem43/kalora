@@ -14,7 +14,6 @@ export type MealRow = {
   name: string
   quantity: number
   kcal: number
-  /** Null when the API timestamp can't be read. */
   date: Date | null
 }
 
@@ -33,7 +32,6 @@ type MealSectionProps = {
   totals: MealTotals
   verdict: Verdict
   onRemove: (id: number) => Promise<void>
-  /** Entries added since the log was last loaded; they are highlighted once. */
   freshIds?: ReadonlySet<number>
   headingLevel?: 'h2' | 'h3'
   wide?: boolean
@@ -55,7 +53,6 @@ function EntryRow({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
 
-  // Return focus to the Remove link when the confirmation closes with Keep.
   useEffect(() => {
     if (state === 'idle' && wasOpen.current) triggerRef.current?.focus()
     wasOpen.current = state !== 'idle'
@@ -65,7 +62,6 @@ function EntryRow({
     setState('removing')
     try {
       await onRemove(row.id)
-      // On success the row leaves the list when the day's log refreshes.
     } catch {
       setState('error')
     }

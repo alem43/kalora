@@ -11,7 +11,6 @@ import {normalizeFood, rankFoods} from "../utils/food-search.js";
 import {searchIndex} from "../utils/food-index.js";
 import type {UsdaFood} from "../utils/food-search.js";
 
-// Search spends the shared USDA API quota, so one account cannot exhaust it.
 const searchesByUser = new RateLimiter(60, 60 * 1000);
 
 function detectMealType(date: Date) {
@@ -38,8 +37,6 @@ function validTimeZone(tz: string | undefined) {
   }
 }
 
-// Insights group meals by the user's local day and hour; the server runs in
-// UTC, so its own clock would put a 9 PM meal in Berlin at 8 PM.
 function localParts(date: Date, timeZone: string) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-US", {
@@ -70,8 +67,6 @@ function parseBound(raw: string | undefined, name: string) {
   return date;
 }
 
-// The dashboard asks for one local day with ?from=&to= (ISO timestamps, `to`
-// exclusive). Without bounds the whole history is returned, newest last.
 food.get("/", async (c) => {
   const userId = c.get("userId");
   const from = parseBound(c.req.query("from"), "from");
@@ -145,8 +140,6 @@ food.get("/search", async (c) => {
   const local = searchIndex(q, types);
   if (local.length > 0) return c.json({foods: local});
 
-  // USDA's own search matches more loosely than the index (synonyms, partial
-  // words), so it is still asked when the index has nothing.
   const apiKey = process.env.USDA_API_KEY;
   if (!apiKey) return c.json({foods: []});
 

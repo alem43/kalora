@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils'
 const primary = cn(buttonVariants(), ON_DARK.primary)
 const secondary = cn(buttonVariants({ variant: 'outline' }), ON_DARK.secondary)
 
-/** Sign up and log in, or the way back to the log. For photographs only. */
 export function Actions() {
   const { data: user } = useAuth()
   return (

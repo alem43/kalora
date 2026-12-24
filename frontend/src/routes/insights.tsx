@@ -92,14 +92,12 @@ function RouteComponent() {
   )
 }
 
-/** What stands for each pattern: the meal it is about. */
 const PATTERN_FOOD: Record<string, CutoutName> = {
   late_calories: 'burger',
   low_breakfast_protein: 'croissant',
   weekend_calories: 'fries',
 }
 
-/** Widths that give every food the same weight on the shelf. */
 const FOOD_WIDTH: Record<CutoutName, string> = {
   burger: 'w-[19rem]',
   croissant: 'w-[24rem]',
@@ -108,7 +106,6 @@ const FOOD_WIDTH: Record<CutoutName, string> = {
   avocado: 'w-[13rem]',
 }
 
-/** The first foods stand here one by one until there is enough to compare. */
 const FIRST_FIVE: ReadonlyArray<CutoutName> = [
   'croissant',
   'chicken',
@@ -117,7 +114,6 @@ const FIRST_FIVE: ReadonlyArray<CutoutName> = [
   'burger',
 ]
 
-/** The wall with the headline, above the shelf. */
 function Wall({ meta, title }: { meta: string; title: string }) {
   return (
     <header className="bg-noon">
@@ -141,7 +137,6 @@ function InsightsContent({ data }: { data: InsightsResponse }) {
 
   if (totalLogs < MIN_LOGS) return <NotEnough days={days} logged={totalLogs} />
 
-  // What showed up comes first and stands larger.
   const patterns = [
     ...data.patterns.filter((p) => p.detected),
     ...data.patterns.filter((p) => !p.detected),
@@ -158,7 +153,6 @@ function InsightsContent({ data }: { data: InsightsResponse }) {
             : 'No patterns to show yet.'
         }
       />
-      {/* Half of every food stands on the wall, half on the shelf. */}
       <div className="grow bg-[linear-gradient(var(--noon)_9rem,var(--noon-deep)_9rem)] max-lg:bg-none">
         <Shelf>
           <ul className="flex flex-col gap-x-14 lg:flex-row">
@@ -197,14 +191,12 @@ function PatternItem({
   pattern: Pattern
   days: number
   order: number
-  /** Not seen, while others were: smaller and further back. */
   quiet: boolean
 }) {
   const food = PATTERN_FOOD[pattern.id] ?? 'avocado'
   return (
     <li
       className={cn(
-        // Below the wide layout every food has a stretch of shelf of its own.
         'min-w-0 max-lg:mx-[calc(50%-50vw)] max-lg:bg-[linear-gradient(var(--noon)_7rem,var(--noon-deep)_7rem)] max-lg:px-[calc(50vw-50%)] max-lg:pb-10',
         quiet ? 'lg:flex-[2_1_0]' : 'lg:flex-[3_1_0]',
       )}
@@ -255,7 +247,6 @@ function PatternItem({
   )
 }
 
-/** Fewer than five entries: one food per entry, and an empty place for each still to come. */
 function NotEnough({ days, logged }: { days: number; logged: number }) {
   const missing = MIN_LOGS - logged
   return (

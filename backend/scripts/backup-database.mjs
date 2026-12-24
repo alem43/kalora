@@ -1,11 +1,3 @@
-// Saves a complete copy of the database to a local SQLite file, using only
-// read queries, and checks that every table arrived whole.
-//
-//   node scripts/backup-database.mjs ../kalora-backup.db
-//
-// Reads DATABASE_URL and DATABASE_AUTH_TOKEN from backend/.env or the shell.
-// The file holds your users' data: keep it out of the repository.
-
 import fs from "node:fs";
 import path from "node:path";
 import {createClient} from "@libsql/client";

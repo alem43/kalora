@@ -4,11 +4,6 @@ import { generateMealVerdict } from '#/lib/verdicts'
 import type { Meal } from '#/lib/verdicts'
 import type { CutoutName } from './cutouts'
 
-/*
- * The example day on the landing page. Values per 100 g are copied from
- * backend/src/data/usda-foods.json (data.test.ts checks they still match) and
- * every number shown is worked out by the same functions the app uses.
- */
 export const DAY_GOAL = 2100
 
 function food(
@@ -173,7 +168,6 @@ export const MEALS = (['breakfast', 'lunch', 'snack', 'dinner'] as const).map(
   },
 )
 
-/** What GET /food/insights answers when this day is the whole log. */
 export const DAY_INSIGHTS = [
   {
     name: 'Late-evening calories',

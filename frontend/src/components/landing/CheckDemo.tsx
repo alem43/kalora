@@ -9,7 +9,6 @@ import { DAY_GOAL, ENTRIES, FOODS } from './data'
 
 const MIN = 20
 
-/** `width` is the food's share of the stage at its usual amount. */
 const CHOICES: ReadonlyArray<{
   key: CutoutName
   max: number
@@ -24,7 +23,6 @@ const CHOICES: ReadonlyArray<{
 
 const usual = (key: CutoutName) => ENTRIES.find((e) => e.key === key)!
 
-/** "Should I eat this?" on the landing page, worked out by the app's own functions. */
 export function CheckDemo() {
   const [key, setKey] = useState<CutoutName>('burger')
   const [grams, setGrams] = useState(usual('burger').grams)
@@ -34,7 +32,6 @@ export function CheckDemo() {
   const n = nutrientsFor(FOODS[key], grams)
   const kcal = formatNumber(n.calories)
   const share = Math.round((n.calories / DAY_GOAL) * 100)
-  // A food twice as heavy is about 1.26 times as wide.
   const scale = Math.cbrt(grams / usualGrams)
 
   return (
@@ -57,7 +54,6 @@ export function CheckDemo() {
           the decision to you.
         </p>
 
-        {/* The food can outgrow the stage and rise in front of the headline. */}
         <div className="pointer-events-none relative col-span-2 mx-auto mt-6 aspect-[860/448] w-full max-w-[34rem] lg:col-span-1 lg:row-span-2 lg:mt-0 lg:max-w-none">
           <Slate
             sizes="(min-width: 64rem) 60vw, 100vw"

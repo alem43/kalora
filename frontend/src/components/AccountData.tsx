@@ -17,7 +17,6 @@ export default function AccountData() {
   const deleteRef = useRef<HTMLButtonElement>(null)
   const wasConfirming = useRef(false)
 
-  // Return focus to "Delete account" when the confirmation is cancelled.
   useEffect(() => {
     if (!confirming && wasConfirming.current) deleteRef.current?.focus()
     wasConfirming.current = confirming

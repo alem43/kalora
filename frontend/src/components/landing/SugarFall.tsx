@@ -12,16 +12,11 @@ type Grain = {
   alpha: number
 }
 
-const SHOWER = 4.5 // seconds
+const SHOWER = 4.5
 const PER_SECOND = 70
 const SHAKE = 90
-const FADE = 60 // px above where a grain lands
+const FADE = 60
 
-/**
- * Powdered sugar over the closing photograph. It falls for a few seconds when
- * the scene arrives, and again when a button in the scene is pointed at. No
- * frame is drawn once the last grain has landed.
- */
 export function SugarFall({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
 

@@ -9,15 +9,9 @@ export function cutoutUrl(file: string) {
   return url
 }
 
-/** Space around the food in its shadow file, in the pixels of the largest cut-out. */
 export const SHADOW_SIDE = 260
 export const SHADOW_BELOW = 150
 
-/**
- * Foods cut from the photographs credited in photos.ts, each with its own
- * contact shadow: the food's outline laid flat, away from the light in the
- * photograph.
- */
 export const cutouts = {
   croissant: {
     alt: 'Croissant',

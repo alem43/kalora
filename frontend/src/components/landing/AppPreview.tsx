@@ -13,7 +13,6 @@ import {
 } from './data'
 import { Button } from '@/components/ui/button'
 
-/** The Today page's own components, filled with the example day. */
 function Dashboard() {
   return (
     <div className="bg-paper text-ink">
@@ -111,7 +110,6 @@ export function AppPreview() {
           </p>
         </div>
 
-        {/* A picture of the app: nothing in it can be pressed or focused. */}
         <div
           role="img"
           data-reveal=""

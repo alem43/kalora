@@ -1,16 +1,3 @@
-// Rehearses migration 0008 on a local copy of the production database, so it
-// can be checked before it touches Turso. Nothing is written to Turso.
-//
-//   turso db shell <database> .dump > kalora-backup.sql
-//   node scripts/check-migration.mjs kalora-backup.sql
-//
-// Without the Turso CLI, copy the database with read-only queries instead,
-// using DATABASE_URL and DATABASE_AUTH_TOKEN from backend/.env or the shell:
-//
-//   node scripts/check-migration.mjs --from-env
-//
-// Exits non-zero if any check fails.
-
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -40,7 +27,6 @@ const check = (name, ok, detail = "") => {
 };
 
 try {
-  // Dumps list tables alphabetically, so food_logs can arrive before users.
   await db.execute("PRAGMA foreign_keys = OFF");
   if (source === "--from-env") {
     const remote = connectFromEnv();

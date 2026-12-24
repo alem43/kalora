@@ -26,12 +26,9 @@ export const Route = createFileRoute("/reset-password")({
 function RouteComponent() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // null until read on the client; '' when the link carries no token.
   const [token, setToken] = useState<string | null>(null);
   const [serverError, setServerError] = useState("");
 
-  // The token is in the URL fragment (#token=…), which browsers never send to
-  // servers. It is read once and removed from the address bar and history.
   useEffect(() => {
     const value = new URLSearchParams(window.location.hash.slice(1)).get(
       "token",

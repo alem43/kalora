@@ -6,12 +6,6 @@ import {and, eq, lt, sql} from "drizzle-orm";
 import {db} from "../db/index.js";
 import {sessions, users} from "../db/schema.js";
 
-/**
- * With PROXY_SECRET set, the frontend proxies /api to this server, so the
- * cookie belongs to the frontend's own site and SameSite=Lax works in every
- * browser. Without it the frontend calls this server cross-site, which needs
- * SameSite=None (and is blocked by Safari and Brave).
- */
 export const SESSION_COOKIE_BASE = {
   path: "/",
   secure: true,
@@ -45,25 +39,14 @@ export async function createSession(c: Context, userId: string) {
   return sessionToken;
 }
 
-/**
- * Sessions are stored by the SHA-256 of their token, so a copy of the
- * database is not a set of working session cookies. The token is random
- * (122 bits), so a fast unsalted hash is enough.
- */
 export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-/** Signs the account out everywhere. */
 export async function revokeSessions(userId: string) {
   await db.delete(sessions).where(eq(sessions.userId, userId));
 }
 
-/**
- * Finds the account for an email address, ignoring case. Accounts created
- * before emails were normalised may be stored with capitals; an exact match
- * wins if several accounts differ only in case.
- */
 export async function findUserByEmail(email: string) {
   const normalized = email.trim().toLowerCase();
   const matches = await db
@@ -74,7 +57,6 @@ export async function findUserByEmail(email: string) {
   return matches.find((user) => user.email === normalized) ?? matches[0];
 }
 
-/** A unique username for a Google sign-up, derived from the email address. */
 export async function uniqueUserName(email: string) {
   const base =
     email

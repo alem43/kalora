@@ -2,7 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-/** Decorative loading mark. Pair it with aria-busy or status text. */
 function RingLoader({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <svg

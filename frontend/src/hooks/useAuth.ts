@@ -5,7 +5,6 @@ import { ApiError, api } from '#/lib/api'
 
 const AUTH_QUERY_KEY = ['auth'] as const
 
-/** The signed-in user. One cached request shared by the masthead and every page. */
 export function useAuth() {
   return useQuery({
     queryKey: AUTH_QUERY_KEY,
@@ -15,10 +14,6 @@ export function useAuth() {
   })
 }
 
-/**
- * Sends signed-out visitors to the login page. This only shapes navigation;
- * the API still rejects unauthenticated requests.
- */
 export function useRequireAuth() {
   const auth = useAuth()
   const navigate = useNavigate()
@@ -34,10 +29,6 @@ export function useRequireAuth() {
   return auth
 }
 
-/**
- * Sends visitors who already have a session to their dashboard. `disabled`
- * stops it while the page sends a new Google user to onboarding instead.
- */
 export function useRedirectIfSignedIn({ disabled = false } = {}) {
   const auth = useAuth()
   const navigate = useNavigate()

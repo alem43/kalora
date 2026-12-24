@@ -30,7 +30,6 @@ export const Route = createFileRoute('/dashboard')({
 
 const MEAL_ORDER = ['breakfast', 'lunch', 'snack', 'dinner']
 
-/** Local hour of the meal's earliest entry; entries arrive in logging order. */
 function firstHour(foods: Array<FoodEntry>) {
   const times = foods
     .map((f) => parseLoggedAt(f.loggedAt)?.getTime())
@@ -38,9 +37,6 @@ function firstHour(foods: Array<FoodEntry>) {
   return times.length ? new Date(Math.min(...times)).getHours() : 0
 }
 
-// The log drawer and the food check dialog carry most of this page's
-// JavaScript (drawer, dialog, command menu), yet stay closed until asked for.
-// They load once the page is idle, so first paint and hydration skip them.
 const importFoodLog = () => import('#/components/FoodLog')
 const importShouldIEatThis = () => import('#/components/ShouldIEatThis')
 
@@ -49,7 +45,6 @@ const num = (value: unknown) => {
   return Number.isFinite(n) ? n : 0
 }
 
-/** The current local time, set after mount so server and client markup match. */
 function useNow(intervalMs = 60 * 1000) {
   const [now, setNow] = useState<Date | null>(null)
   useEffect(() => {
@@ -67,7 +62,6 @@ type MealGroup = {
   verdict: ReturnType<typeof generateMealVerdict>
 }
 
-/** Groups entries by meal type and runs the rule checks for each meal. */
 function groupMeals(
   entries: Array<FoodEntry>,
   goal: number | null,
@@ -123,10 +117,6 @@ function groupMeals(
   })
 }
 
-/**
- * The number to show, starting from `from` when the page opens, so the day's
- * calories visibly come off the goal.
- */
 function useCountFrom(from: number, value: number) {
   const [shown, setShown] = useState(from)
   useEffect(() => {
@@ -136,7 +126,6 @@ function useCountFrom(from: number, value: number) {
   return shown
 }
 
-/** Ids that appeared in the log since the previous load, so new entries can be highlighted. */
 function useFreshIds(entries: Array<FoodEntry> | undefined) {
   const known = useRef<Set<number> | null>(null)
   const [fresh, setFresh] = useState<ReadonlySet<number>>(() => new Set())
@@ -362,7 +351,6 @@ function RouteComponent() {
 
 type OpenPanel = (event: MouseEvent<HTMLElement>) => void
 
-/** The top of the page: what is left, in the light of the hour. */
 function Today({
   now,
   goal,
@@ -400,7 +388,6 @@ function Today({
       fresh: freshIds.has(food.id),
     }))
     .sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0))
-  // The last logged food that has a photograph stands on the table.
   const food = words
     .map((w) => photographOf(w.name))
     .filter((n) => n !== undefined)
@@ -481,7 +468,6 @@ function Today({
   )
 }
 
-/** The stage before the log arrives: the same ground, the same places. */
 function DashboardSkeleton() {
   const block = 'bg-ink/10 motion-safe:animate-pulse'
   return (

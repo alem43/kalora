@@ -11,9 +11,7 @@ import {
 } from '@/components/ui/command'
 
 type FoodSearchProps = {
-  /** USDA data types to search. Omitted: the API client's default. */
   types?: string
-  /** Drop branded products from the results. */
   excludeBranded?: boolean
   onSelect: (food: UsdaFood) => void
   placeholder: string
@@ -22,7 +20,6 @@ type FoodSearchProps = {
 
 type Status = 'idle' | 'short' | 'loading' | 'done' | 'error'
 
-/** USDA food search through the API, debounced. Each caller sets its own scope. */
 export function FoodSearch({
   types,
   excludeBranded = false,

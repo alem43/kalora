@@ -4,30 +4,8 @@
 @import '@fontsource-variable/asap';
 @import '@fontsource/amarante/400.css';
 
-/*
- * Kalora design tokens.
- *
- * Avocado greens on paper; every other colour comes from food photographs. The
- * brand tokens in :root are the source of truth. The shadcn semantic tokens
- * (--background, --primary ...) only point at them, so components/ui inherit
- * the brand.
- *
- * Depth comes from photographs, their contact shadows and overlap, never from
- * drop shadows on boxes. Corners are square.
- *
- * --radius and --border keep their shadcn values for components that rely on
- * them. Square corners and ink borders are set per component.
- *
- * There is no dark theme. The variant stays defined so shadcn `dark:`
- * utilities stay inert instead of following the OS setting.
- */
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Scroll-driven stages. Without JavaScript, with reduced motion or on a small
- * screen the static version of the same content is shown instead. The queries
- * are repeated in lib/stage.ts.
- */
 @custom-variant motion {
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     @slot;
@@ -39,14 +17,6 @@
   }
 }
 
-/*
- * Metric-matched fallback faces. While a web font loads, text is set in a local
- * font scaled to the same proportions, so the swap does not move the layout.
- * size-adjust = web text width / fallback text width (English sample). The
- * overrides are the web font's ascent, descent and line gap divided by
- * (unitsPerEm * size-adjust). Asap and Amarante were measured from the shipped
- * files against Arial / Times New Roman metrics (Liberation).
- */
 @font-face {
   font-family: 'Asap Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Helvetica');
@@ -74,45 +44,36 @@ body,
 }
 
 :root {
-  /* Surfaces */
-  --paper: #fafcf8; /* page background */
-  --surface: #ffffff; /* inputs, sheets, dialogs */
-  --tint: #f4f9f1; /* quiet wash: row hover */
-  --wash: #edf4e7; /* a wash that still reads as an area: the late-evening band */
-  --hairline: #dae1db; /* ink at 14% on paper: the one quiet separator */
-  --line: #e2eedb; /* soft fills and disabled states, never structure */
-  --line-strong: #7b916e; /* mid-tone green-grey */
+  --paper: #fafcf8;
+  --surface: #ffffff;
+  --tint: #f4f9f1;
+  --wash: #edf4e7;
+  --hairline: #dae1db;
+  --line: #e2eedb;
+  --line-strong: #7b916e;
 
-  /* Ink. Contrast on paper: ink 12.2, ink-soft 9.1, ink-muted 6.0 */
-  --ink: #173a27; /* text, rules, primary fill */
+  --ink: #173a27;
   --ink-hover: #204e35;
-  --ink-deep: #0f2a1b; /* photographic sections: shadows are graded to it */
-  --ink-soft: #3b4a40; /* secondary text */
-  --ink-muted: #566559; /* meta text and placeholders */
+  --ink-deep: #0f2a1b;
+  --ink-soft: #3b4a40;
+  --ink-muted: #566559;
 
-  /* Avocado. Leaf is a fill: ink on leaf is 5.4:1. Never text on paper (2.3:1).
-     Leaf-ink is the text-safe green (6.0 on paper) and the focus ring. */
   --leaf: #82b85a;
   --leaf-hover: #74aa4d;
   --leaf-ink: #3f6b3a;
 
-  /* The light through the day, wall and table: morning is paper. Ink text on
-     all of them except evening, which takes paper (4.9:1). */
   --paper-deep: #e4eedb;
   --noon: #dfebd2;
   --noon-deep: #cbdcb8;
   --leaf-deep: #74ad4d;
   --evening: #4a7a43;
-  --night: #0a0706; /* the dark of the photographs */
+  --night: #0a0706;
 
-  /* Functional only: errors and destructive actions. 6.8:1 on paper. */
   --danger: #9e3434;
 
-  /* Application shell */
   --shell-header-h: 4rem;
   --shell-tabbar-h: 4rem;
 
-  /* shadcn semantic tokens, mapped to the brand */
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -148,7 +109,6 @@ body,
 @theme inline {
   --font-sans:
     'Asap Variable', 'Asap Fallback', ui-sans-serif, system-ui, sans-serif;
-  /* Headlines and big numbers. One weight: never set it bold. */
   --font-display: 'Amarante', 'Amarante Fallback', ui-serif, Georgia, serif;
   --font-heading: var(--font-display);
 
@@ -207,25 +167,17 @@ body,
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /*
-   * Motion. One easing curve throughout. Entrances animate opacity and
-   * transform only; the entry highlight fades a background colour.
-   */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-ring-out: ring-out 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   --animate-page-in: page-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-entry-in: entry-in 1.8s cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* A food being put down on the slate. */
   --animate-serve: serve 620ms linear both;
 
-  /* The hero on first load: the lines rise one after another, the burger settles. */
   --animate-line-in: line-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  /* A food's name landing on the wall. */
   --animate-word-in: word-in 650ms var(--ease-spring) both;
   --animate-settle: settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 
-  /* A small overshoot, for things that are picked up, put down or let go. */
   --ease-spring: linear(
     0,
     0.32 9%,
@@ -274,7 +226,6 @@ body,
     }
   }
 
-  /* `scale`, so it adds to the transform that scrolling sets. */
   @keyframes settle {
     from {
       scale: 1.07;
@@ -306,13 +257,6 @@ body,
   }
 }
 
-/*
- * Type roles. Asap carries text, buttons, labels, forms and tables; its digits
- * share one width. Amarante, the readable relative of the lettering in the
- * logo, carries headlines and big numbers.
- * Running text is 15px or larger. There are no tracked micro-labels.
- * Sizes are fluid between 320px and 1440px viewports.
- */
 @utility display {
   font-family: var(--font-display);
   font-weight: 400;
@@ -321,8 +265,6 @@ body,
   word-spacing: -0.1em;
 }
 
-/* A number whose digits change. Amarante's digits differ in width, so each one
-   sits in a cell of its own (see components/Digits). */
 @utility digit-cell {
   display: inline-block;
   width: 0.53em;
@@ -330,9 +272,6 @@ body,
   letter-spacing: 0;
 }
 
-/* The window a digit rolls in. The window lies over an invisible digit, which
-   keeps the baseline and the width. The negative margin gives back the extra
-   line height that keeps neighbouring digits out of view. */
 @utility digit-roll {
   position: relative;
   line-height: 1.2;
@@ -352,11 +291,6 @@ body,
   }
 }
 
-/*
- * A button fills from the left behind a slanted edge, the same edge that turns
- * the day to evening on the landing page, and empties to the right. The fill's
- * colour is set with `before:bg-*`. Pressing pushes it in, letting go springs.
- */
 @utility sweep {
   isolation: isolate;
   overflow: hidden;
@@ -451,22 +385,18 @@ body,
   line-height: 1.45;
 }
 
-/* An ink surface. Text turns to paper and the focus ring turns to avocado, which
-   is the only ring colour that holds 3:1 against ink. */
 @utility tone-ink {
   background-color: var(--ink);
   color: var(--paper);
   --ring: var(--leaf);
 }
 
-/* An avocado surface. Ink text (5.4:1) and an ink focus ring. */
 @utility tone-leaf {
   background-color: var(--leaf);
   color: var(--ink);
   --ring: var(--ink);
 }
 
-/* A text link inside running copy. */
 @utility link-inline {
   font-weight: 500;
   color: var(--ink);
@@ -480,7 +410,6 @@ body,
   }
 }
 
-/* The amount slider: a 44px thumb on a thin ink line. */
 @utility amount-range {
   appearance: none;
   display: block;
@@ -513,12 +442,10 @@ body,
   }
 }
 
-/* Comfortable reading width for running text. */
 @utility measure {
   max-width: 62ch;
 }
 
-/* Page column shared by the shell and page content. */
 @utility container-page {
   width: 100%;
   max-width: 85rem;
@@ -531,8 +458,6 @@ body,
     @apply border-border outline-ring;
   }
 
-  /* One short entrance per landing section. lib/stage.ts marks only what is
-     still below the first screen, so nothing waits on JavaScript to appear. */
   [data-reveal='wait'] {
     opacity: 0;
     transform: translateY(1.25rem);
@@ -543,7 +468,6 @@ body,
       transform 600ms var(--ease-soft);
   }
 
-  /* With parts, the block itself stays put and its parts land one by one. */
   [data-reveal-parts][data-reveal='wait'] {
     opacity: 1;
     transform: none;
@@ -582,8 +506,6 @@ body,
     color: var(--ink);
   }
 
-  /* One focus treatment for every interactive element: 3px leaf-ink ring, 3px gap.
-     Zero specificity, so components and utilities can still override it. */
   :where(
     a,
     button,
@@ -597,13 +519,10 @@ body,
     outline-offset: 3px;
   }
 
-  /* The skip link moves focus to <main>. Do not ring the whole page. */
   :where(main):focus-visible {
     outline: none;
   }
 
-  /* On phones the tab bar is fixed to the bottom edge. Keep content and focus
-     scrolling clear of it. */
   @media (max-width: 47.999rem) {
     html:has([data-shell-tabbar]) {
       scroll-padding-bottom: calc(

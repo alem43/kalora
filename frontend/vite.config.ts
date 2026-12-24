@@ -8,12 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 
 function securityHeaders(apiUrl: string) {
-  // "/api" (proxied, same origin) is already covered by 'self'.
   const api = apiUrl.startsWith("/") ? "" : new URL(apiUrl).origin;
-  // Google Identity Services needs its script, button iframe, stylesheet and
-  // credential endpoint; signed-in buttons show the account avatar.
-  // 'unsafe-inline' is required for scripts until the SSR hydration scripts
-  // carry a nonce, so this policy is reported, not enforced, for now.
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client",
@@ -33,17 +28,12 @@ function securityHeaders(apiUrl: string) {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    // Google sign-in opens a popup that must be able to message this window.
     "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     "Permissions-Policy":
       "camera=(), microphone=(), geolocation=(), payment=()",
   };
 }
 
-// Pages whose server-rendered HTML is identical for every visitor (auth and
-// data are fetched in the browser), so Vercel's CDN may serve them from the
-// edge. Listed one by one so the rule can never match /api/**: a cached API
-// response would hand one user's data to the next.
 const CDN_CACHED_PAGES = [
   "/",
   "/how-it-works",
@@ -58,8 +48,6 @@ const CDN_CACHED_PAGES = [
 ];
 
 const config = defineConfig(({ mode }) => {
-  // '' loads every variable, not only VITE_*: the proxy settings below are
-  // server-only and must never reach the browser bundle.
   const env = loadEnv(mode, process.cwd(), "");
   const apiUrl = env.VITE_API_URL || "http://localhost:8787";
   const proxyTarget = env.API_PROXY_TARGET?.replace(/\/+$/, "");
@@ -70,8 +58,6 @@ const config = defineConfig(({ mode }) => {
       devtools(),
       nitro({
         rollupConfig: { external: [/^@sentry\//] },
-        // The function serves pages and proxies /api to Render. 60 s covers a
-        // Render cold start.
         vercel: { functions: { regions: ["fra1"], maxDuration: 60 } },
         routeRules: {
           "/**": { headers: securityHeaders(apiUrl) },
@@ -80,8 +66,6 @@ const config = defineConfig(({ mode }) => {
               page,
               {
                 headers: {
-                  // Vercel's CDN cache is per deployment, so a new deploy
-                  // never serves HTML pointing at old assets.
                   "Vercel-CDN-Cache-Control":
                     "max-age=3600, stale-while-revalidate=86400",
                 },
@@ -93,12 +77,6 @@ const config = defineConfig(({ mode }) => {
               "Vercel-CDN-Cache-Control": "max-age=31536000, immutable",
             },
           },
-          // With API_PROXY_TARGET set (and VITE_API_URL=/api), the browser
-          // talks only to this site and the session cookie is first-party,
-          // which Safari and Brave require. The secret header lets the API
-          // trust the client IP that Vercel puts in X-Real-IP. Passing
-          // headers also makes Nitro proxy inside the function instead of a
-          // plain Vercel rewrite, which couldn't add it.
           ...(proxyTarget
             ? {
                 "/api/**": {

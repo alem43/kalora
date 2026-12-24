@@ -3,15 +3,6 @@ import type { ComponentType } from 'react'
 
 const RELOAD_KEY = 'kalora:chunk-reload'
 
-/**
- * Loads a component's code on demand. `load` resolves with the component once
- * it is ready, so callers can wait for it before opening it.
- *
- * When a load the user asked for fails, the usual cause is a page older than
- * the current deploy whose chunk no longer exists, so the page reloads once to
- * pick up the new build. The session flag stops a reload loop when the network
- * is the cause. Background preloads never reload.
- */
 export function useLazyComponent<TProps>(
   importer: () => Promise<{ default: ComponentType<TProps> }>,
 ) {
@@ -44,7 +35,6 @@ export function useLazyComponent<TProps>(
   return [Component, load] as const
 }
 
-/** Runs `task` once the browser is idle, or after `timeout` ms at the latest. */
 export function whenIdle(task: () => void, timeout = 2000) {
   if (typeof window.requestIdleCallback === 'function') {
     const id = window.requestIdleCallback(task, { timeout })

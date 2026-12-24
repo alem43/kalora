@@ -24,10 +24,6 @@ function Facts({ food, className }: { food: CutoutName; className?: string }) {
   )
 }
 
-/**
- * Both foods overlap the edges of the section: the avocado stands up into the
- * demo above, the croissant lies across the start of the app section below.
- */
 export function BothCount() {
   return (
     <section

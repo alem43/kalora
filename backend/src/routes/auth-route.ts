@@ -29,8 +29,6 @@ import {calculateCalorieGoal} from "../utils/calorie-calculator.js";
 import {RateLimiter, clientIp} from "../middleware/rateLimit.js";
 
 const MINUTE = 60 * 1000;
-// Failed password attempts, per address and per account. The per-account
-// limit holds even when an attacker spreads attempts over many addresses.
 const loginFailuresByIp = new RateLimiter(20, 15 * MINUTE);
 const loginFailuresByEmail = new RateLimiter(8, 15 * MINUTE);
 const registrationsByIp = new RateLimiter(10, 60 * MINUTE);
@@ -42,8 +40,6 @@ const resetAttemptsByIp = new RateLimiter(20, 15 * MINUTE);
 const RESET_TTL_MS = 30 * MINUTE;
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
-// Compared against when an email has no password, so a failed login takes
-// the same time whether or not the account exists.
 const UNUSED_HASH = bcrypt.hashSync(crypto.randomUUID(), 10);
 
 const authRoute = new Hono();
@@ -186,9 +182,6 @@ authRoute.post("/google", async (c) => {
     throw new AppError(400, "No credential provided", "NO_CREDENTIAL");
   }
 
-  // Without an audience, verifyIdToken accepts tokens issued to any Google
-  // app, so a token from another site could sign its user in here.
-  // GOOGLE_CLIENT_ID is preferred; VITE_CLIENT_ID still works for existing deployments.
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_CLIENT_ID;
   if (!clientId) {
     throw new AppError(
@@ -214,8 +207,6 @@ authRoute.post("/google", async (c) => {
     throw new AppError(400, "No email in token", "NO_EMAIL");
   }
 
-  // Accounts are matched by email, so an unverified address would let anyone
-  // who controls a Google account with that address into the Kalora account.
   if (payload.email_verified !== true) {
     throw new AppError(401, "Google email not verified", "EMAIL_NOT_VERIFIED");
   }
@@ -254,10 +245,6 @@ authRoute.post("/google", async (c) => {
     await db.insert(users).values(newUser);
     user = newUser;
   } else if (user.passwordHash) {
-    // Kalora doesn't verify emails, so whoever registered this address with a
-    // password may not own it. Google has verified it: the password is
-    // removed and every other session ends, so a pre-registered account
-    // can't be used to watch the owner's data.
     await db.update(users).set({passwordHash: ""}).where(eq(users.id, user.id));
     await revokeSessions(user.id);
   }
@@ -272,9 +259,6 @@ authRoute.post("/google", async (c) => {
   });
 });
 
-// Same answer whether or not the account exists, so the form can't be used to
-// find out who has an account. The email is sent in the background so the
-// response time doesn't give it away either.
 authRoute.post("/forgot-password", async (c) => {
   const ipKey = clientIp(c);
   resetRequestsByIp.check(ipKey);
@@ -299,7 +283,6 @@ authRoute.post("/forgot-password", async (c) => {
     createdAt: Date.now(),
   });
 
-  // A fragment, not a query string: it never reaches server or CDN logs.
   const link = `${FRONTEND_URL}/reset-password#token=${token}`;
   sendEmail({to: user.email, ...passwordResetEmail(link, user.userName)}).catch(
     (err) => console.error("Password reset email failed:", err),

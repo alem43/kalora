@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-// The API runs on a free hosting plan that stops the server after a quiet
-// spell; the next request waits while it starts again, often half a minute.
 const DELAY_MS = 5000
 
-/** Explains a long wait once a request has been pending for a few seconds. */
 export function SlowServerNotice({
   waiting,
   className,

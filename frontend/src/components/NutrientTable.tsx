@@ -1,7 +1,6 @@
 import { formatGrams, formatNumber } from '#/lib/nutrients'
 import type { NutrientTotals } from '#/lib/nutrients'
 
-/** Calories and nutrients of one food at the entered amount. */
 export function NutrientTable({
   values,
   caption,

@@ -1,9 +1,6 @@
 import data from "../data/usda-foods.json" with {type: "json"};
 import {rankFoods, sameWord, words, type UsdaFood} from "./food-search.js";
 
-// Built by scripts/build-usda-index.mjs from USDA's Foundation, SR Legacy and
-// FNDDS downloads. Values are per 100 g, after the same energy, carbohydrate
-// and sugar fallbacks as normalizeFood.
 type Row = [
   fdcId: number,
   dataType: number,
@@ -41,8 +38,6 @@ const entries = (data.foods as unknown as Row[]).map((row) => {
 
 export const indexSources = data.sources;
 
-// Everyday names for foods USDA files under another name. Their results come
-// first; the search as typed still follows.
 const REWRITES: Record<string, string> = {
   milkshake: "milk shake",
   soda: "soft drink",
@@ -57,17 +52,11 @@ function rankedMatches(query: string, allowed: Set<string>): UsdaFood[] {
   const matches = entries.flatMap((entry) => {
     if (!allowed.has(entry.food.dataType ?? "")) return [];
     if (!queryWords.every((q) => entry.words.some((w) => sameWord(q, w)))) return [];
-    // There is no USDA order here, so the tie-break favours shorter names:
-    // "Rice, white, cooked" before a ten-part restaurant description.
     return [{food: entry.food, position: Math.min(15, entry.words.length - queryWords.length)}];
   });
   return rankFoods(query, matches);
 }
 
-/**
- * Searches every food in the index, so the generic entry is found even when
- * USDA's own relevance order would leave it out of the first page.
- */
 export function searchIndex(query: string, types: string[], limit = 25): UsdaFood[] {
   const allowed = new Set(types);
   const rewrite = REWRITES[query.trim().toLowerCase()];

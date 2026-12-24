@@ -25,13 +25,11 @@ app.use(
   }),
 );
 app.use("*", csrfProtection([FRONTEND_URL]));
-// Every response is per-user JSON or trivial text; none may be cached.
 app.use("*", async (c, next) => {
   await next();
   c.header("Cache-Control", "no-store");
   c.header("X-Content-Type-Options", "nosniff");
 });
-// The largest real request (registration) is well under 1 KB.
 app.use(
   "*",
   bodyLimit({

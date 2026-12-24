@@ -1,20 +1,11 @@
 import type { CutoutName } from '#/components/landing/cutouts'
 
-/**
- * The four lights of the landing page's day, used by the app: the ground of
- * the Today page follows the clock, and every meal has the light it is
- * usually eaten in.
- */
 export type Light = 'morning' | 'noon' | 'afternoon' | 'evening'
 
 type LightStyle = {
-  /** The wall behind the day's words. */
   wall: string
-  /** The table the food stands on. */
   table: string
-  /** The ground of one meal. */
   panel: string
-  /** What stands on the table when nothing logged has a photograph. */
   food: CutoutName
 }
 
@@ -62,7 +53,6 @@ const MEAL_LIGHT: Record<string, Light> = {
 export const mealLight = (meal: string): Light =>
   MEAL_LIGHT[meal.toLowerCase()] ?? 'morning'
 
-/** Buttons on a dark ground: a photograph or the evening wall. */
 export const ON_DARK = {
   primary:
     'border-paper bg-paper text-ink before:bg-leaf hover:border-leaf hover:text-ink active:border-leaf focus-visible:outline-leaf',
@@ -70,7 +60,6 @@ export const ON_DARK = {
     'border-paper/60 text-paper before:bg-paper hover:border-paper hover:text-ink active:border-paper active:text-ink focus-visible:outline-leaf',
 }
 
-/** The photograph of a food by its short name, for the few foods that have one. */
 const PHOTOGRAPHED: ReadonlyArray<[RegExp, CutoutName]> = [
   [/\bcroissants?\b/i, 'croissant'],
   [/\b(cheese|ham)?burger\b/i, 'burger'],

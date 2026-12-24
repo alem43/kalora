@@ -6,7 +6,6 @@ import { LandingPhoto } from './LandingPhoto'
 import { SugarFall } from './SugarFall'
 import { croissant } from './photos'
 
-/** The day starts over: the next morning, under falling sugar. */
 export function Closing() {
   return (
     <section

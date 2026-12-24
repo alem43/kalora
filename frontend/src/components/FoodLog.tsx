@@ -19,15 +19,12 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer'
 
-// Generic foods only. Branded results are excluded by FoodSearch.
 const LOG_SEARCH_TYPES = 'Foundation,SR Legacy,Survey (FNDDS)'
 
 type FoodLogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Refreshes the day's log after a food is saved. */
   onFoodAdded?: () => unknown
-  /** Where focus goes when the drawer closes: the button that opened it. */
   returnFocusRef?: RefObject<HTMLElement | null>
 }
 
@@ -39,7 +36,6 @@ function roundedNow() {
   return now
 }
 
-/** Today at the given "HH:MM", local time. */
 function loggedAtFrom(time: string): Date | null {
   const match = /^(\d{1,2}):(\d{2})$/.exec(time)
   if (!match) return null
@@ -62,7 +58,6 @@ const FoodLog = ({
 
   const closeTimer = useRef<number | undefined>(undefined)
 
-  // Start fresh each time the drawer opens.
   useEffect(() => {
     if (open) {
       setSelected(null)

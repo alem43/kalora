@@ -1,8 +1,3 @@
-/**
- * Sends one email through Resend's HTTP API. Configure with RESEND_API_KEY and
- * EMAIL_FROM. Resend's shared sender (onboarding@resend.dev) only delivers to
- * the Resend account's own address; any other recipient needs a verified domain.
- */
 export async function sendEmail(message: {
   to: string;
   subject: string;

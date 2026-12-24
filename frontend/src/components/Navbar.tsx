@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils'
 
 const voice = 'text-[0.9375rem] font-medium sm:text-base'
 
-// The active page changes fill as well as colour, so it never relies on colour alone.
 const navItem = cn(
   voice,
   'inline-flex h-11 items-center px-4 text-ink transition-colors duration-150 ease-soft hover:bg-tint data-[status=active]:bg-ink data-[status=active]:text-paper',

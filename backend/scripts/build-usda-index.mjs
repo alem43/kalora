@@ -1,14 +1,3 @@
-// Builds src/data/usda-foods.json from USDA FoodData Central downloads
-// (https://fdc.nal.usda.gov/download-datasets, public domain):
-//
-//   node scripts/build-usda-index.mjs \
-//     --sr <unzipped SR Legacy CSV folder> \
-//     --fndds <unzipped FNDDS (Survey) CSV folder> \
-//     --foundation <Foundation JSON file>
-//
-// Foundation comes from the JSON download because its CSV download leaves
-// out food.csv and food_nutrient.csv.
-
 import fs from "node:fs";
 import path from "node:path";
 
@@ -26,7 +15,6 @@ for (const key of ["sr", "fndds", "foundation"]) {
 }
 
 const DATA_TYPES = ["Foundation", "SR Legacy", "Survey (FNDDS)"];
-// Same fallbacks as normalizeFood in src/utils/food-search.ts.
 const SOURCES = {
   kcal: [1008, 2048, 2047],
   protein: [1003],
@@ -82,8 +70,6 @@ function pick(values) {
 }
 
 function fromCsv(dir, dataType) {
-  // The FNDDS download writes nutrient numbers (208) in food_nutrient's
-  // nutrient_id column, where SR Legacy writes ids (1008).
   const idByNumber = new Map(
     readCsv(dir, "nutrient.csv").map((n) => [n.nutrient_nbr, Number(n.id)]),
   );

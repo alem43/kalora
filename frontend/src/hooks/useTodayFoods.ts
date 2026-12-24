@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '#/lib/api'
 import { localDayKey } from '#/lib/day'
 
-/** One logged food, as GET /food returns it. Numbers are coerced on read. */
 export type FoodEntry = {
   id: number
   foodName: string
@@ -19,18 +18,12 @@ export type FoodEntry = {
 
 export const FOOD_LIST_KEY = ['food', 'list'] as const
 
-/** Start of the local day containing `date`, and of the next one. */
 function localDayBounds(date: Date) {
   const from = new Date(date.getFullYear(), date.getMonth(), date.getDate())
   const to = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
   return { from, to }
 }
 
-/**
- * Today's log (local time). Shared by the whole dashboard and refreshed in place
- * after changes. The day is part of the key, so a re-render after midnight
- * fetches the new day.
- */
 export function useFoodList() {
   const now = new Date()
   return useQuery({
@@ -44,7 +37,6 @@ export function useFoodList() {
   })
 }
 
-/** Refetches the day's log and resolves once the new data is in. */
 export function useRefreshFoods() {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: FOOD_LIST_KEY })

@@ -17,7 +17,6 @@ function allNotes(verdict: Verdict): Array<Note> {
   )
 }
 
-/** The note with the highest severity. Ties go to the earlier group, concerns first. */
 function leadNote(notes: Array<Note>): Note | null {
   return notes.reduce<Note | null>(
     (best, note) => (!best || note.severity > best.severity ? note : best),
@@ -46,12 +45,10 @@ function NoteGroups({ verdict }: { verdict: Verdict }) {
 
 type MealNotesProps = {
   verdict: Verdict
-  /** "summary" shows the leading note and keeps the rest one click away. */
   mode?: 'summary' | 'full'
   className?: string
 }
 
-/** Displays the notes produced by lib/verdicts without rewording them. */
 export function MealNotes({
   verdict,
   mode = 'summary',

@@ -1,15 +1,6 @@
-/**
- * USDA names run from the general to the particular: "Cheese, parmesan,
- * grated". `shortFoodName` turns them into what a person would call the food,
- * for the big words on the Today page. The full name is always shown with the
- * meal, so a short name may leave detail out.
- */
-
-/** Shelf labels, not foods: the food is the next part of the name. */
 const SHELF =
   /^(fish|beverages?|snacks?|candies|babyfood|fast foods?|nuts|seeds|spices|restaurant|desserts?|alcoholic beverages?|carbonated beverages?|game meat|crustaceans|mollusks|cereals( ready-to-eat)?)$/i
 
-/** Foods whose kind goes in front: "Soup, lentil" is lentil soup. */
 const KIND_FIRST =
   /^(cheese|breads?|soup|salad dressing|oil|rice|milk|yogurt|juice|pie|sauce|cakes?|cookies?|muffins?|pizza|sausage|beans|tea|coffee|flour|ice creams?|squash|peppers?|crackers?|pancakes?|bagels?|pasta|noodles|puddings?|soft drink|butter)$/i
 
@@ -21,7 +12,6 @@ const POTATO = /^potato(es)?$/i
 const POTATO_DISH =
   /\b(french fries|hash browns?|mashed|baked|boiled|roasted)\b/i
 
-/** Words that say how a food was handled, not which food it is. */
 const HANDLING =
   /^(raw|cooked|plain|regular|commercial.*|prepared.*|fresh|frozen.*|canned.*|dried|dry.*|salted|unsalted|enriched|unenriched|nfs|ns as to.*|all .*|with(out)? .*|made .*|from .*|home.*|ready.*|low.*|reduced.*|fat.*|toasted|grated|shredded|sliced|year round.*|as .*|industrial.*|table|average.*|brewed.*|\d.*)$/i
 
@@ -30,7 +20,6 @@ const sentence = (s: string) =>
     ? s.charAt(0).toUpperCase() + s.slice(1)
     : s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()
 
-/** Keeps a proper name's capital, "Greek", and lowers the rest. */
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export function shortFoodName(description: string): string {
@@ -78,7 +67,6 @@ export function shortFoodName(description: string): string {
     }
   }
 
-  // "Pasta with tomato-based sauce and meat, home recipe" is pasta.
   const name = first.length > 26 ? first.split(/ with | made | or /)[0] : first
   return sentence(name)
 }

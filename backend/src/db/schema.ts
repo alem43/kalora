@@ -13,7 +13,6 @@ export const foodLogs = sqliteTable(
     protein: integer("protein").notNull(),
     carbs: integer("carbs").notNull(),
     fat: integer("fat").notNull(),
-    // null = USDA does not report it for this food; 0 is a measured zero.
     fiber: integer("fiber"),
     sugar: integer("sugar"),
     mealType: text("meal_type", {
@@ -59,8 +58,6 @@ export const sessions = sqliteTable(
   }),
 );
 
-// One-time password reset links. Only the SHA-256 of the token is stored; rows
-// are deleted when used or when a newer reset succeeds.
 export const passwordResets = sqliteTable(
   "password_resets",
   {

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { GoogleLogin } from '@react-oauth/google'
 
-/** Google's sign-in button, sized to its container (Google accepts 200–400px). */
 export function GoogleButton({
   onCredential,
   onError,

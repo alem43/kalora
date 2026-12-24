@@ -8,11 +8,6 @@ import { burger } from './photos'
 const heroHeight =
   'min-h-[max(40rem,calc(100svh-var(--shell-header-h)))] md:min-h-[max(42rem,calc(100svh-var(--shell-header-h)))] lg:min-h-[max(35rem,calc(100svh-var(--shell-header-h)))]'
 
-/**
- * The hero holds for 40svh of extra scroll. Over it the burger comes slightly
- * forward, the headline drifts up at a fraction of the scroll speed, and then
- * the burger's log line appears.
- */
 export function Hero() {
   const section = useRef<HTMLElement>(null)
   const photo = useRef<HTMLDivElement>(null)
@@ -53,8 +48,6 @@ export function Hero() {
           heroHeight,
         )}
       >
-        {/* Scales from the foot of the burger, so it grows towards the reader. In a
-            short window the photo is smaller, so the burger stays clear of the headline. */}
         <div
           ref={photo}
           className="absolute inset-0 origin-[50%_72%] lg:origin-[72%_92%] [&>*]:origin-[50%_72%] [&>*]:animate-settle"
@@ -80,7 +73,6 @@ export function Hero() {
           )}
         >
           <div className="relative">
-            {/* 0.9 of the old size on the same line pitch: Amarante runs wider. */}
             <h1
               ref={headline}
               id="hero-heading"
@@ -90,7 +82,7 @@ export function Hero() {
               <span className="block animate-line-in text-paper/60 [animation-delay:120ms]">
                 Understand it.
               </span>
-              <span className="block animate-line-in text-leaf [animation-delay:240ms]">
+              <span className="block animate-line-in [animation-delay:240ms]">
                 Make it fit{' '}
                 <span className="whitespace-nowrap">your goals.</span>
               </span>

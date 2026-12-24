@@ -21,7 +21,6 @@ export type InsightsResponse = {
   }
 }
 
-/** A food from USDA FoodData Central search. Nutrient values are per 100 g. */
 export type UsdaFood = {
   fdcId: number
   description: string
@@ -38,7 +37,6 @@ export type NewFoodEntry = {
   protein: number
   carbs: number
   fat: number
-  /** Omitted when USDA does not report it for the food. */
   fiber?: number
   sugar?: number
   mealType: MealCategory
@@ -47,7 +45,6 @@ export type NewFoodEntry = {
 
 export class ApiError extends Error {
   constructor(
-    /** HTTP status, or 0 when the request never got a response. */
     public status: number,
     public code: string,
     public details?: Array<{ path: string; message: string }>,
@@ -71,9 +68,6 @@ async function request<T>(
   { headers, ...options }: RequestInit = {},
 ): Promise<T> {
   const method = (options.method ?? 'GET').toUpperCase()
-  // A Content-Type of application/json makes a cross-origin GET "non-simple",
-  // which costs a CORS preflight round trip on every read. Mutating requests
-  // keep it, bodiless or not, so the API sees exactly what it saw before.
   const jsonHeader: HeadersInit =
     method === 'GET' || method === 'HEAD'
       ? {}
@@ -172,7 +166,6 @@ export const api = {
       }),
   },
   food: {
-    /** Entries logged in [from, to). Without bounds, the whole history. */
     list: ({
       signal,
       from,

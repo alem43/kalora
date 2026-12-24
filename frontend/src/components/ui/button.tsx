@@ -50,7 +50,6 @@ function Button({
   ...props
 }: ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
-    /** Shows the loading mark, keeps the button's width and blocks activation. The button stays focusable. */
     loading?: boolean
   }) {
   return (

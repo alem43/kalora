@@ -13,9 +13,7 @@ export type DayWord = {
   id: string | number
   name: string
   kcal: number
-  /** Already formatted for the reader, for example "8:10 AM". */
   time: string
-  /** Logged while the page was open. */
   fresh?: boolean
 }
 
@@ -28,10 +26,8 @@ export type DayTotals = {
   sugar: ReportedSum
 }
 
-/** Average width of a letter in Amarante, in em: keeps long names on one line. */
 const LETTER = 0.475
 
-/** How wide each food stands on the table, against the widest. */
 const FOOD_WIDTH: Record<CutoutName, string> = {
   croissant: 'w-full',
   chicken: 'w-[88%]',
@@ -65,7 +61,6 @@ function OnTheTable({ food, light }: { food: CutoutName; light: Light }) {
   )
 }
 
-/** "321 left": the number rolls when it changes, the word stays. */
 function Headline({
   as: Heading,
   value,
@@ -76,12 +71,10 @@ function Headline({
   as: 'h1' | 'h3'
   value: number
   unit: string
-  /** Width taken by what stands beside the headline on a wide stage. */
   beside: string
   className?: string
 }) {
   const number = formatNumber(value)
-  // Width in em, from the cells of `digit-cell` and the letters of the unit.
   const width =
     [...number].reduce((w, c) => w + (c === ',' ? 0.2 : 0.53), 0) +
     unit.length * 0.43 +
@@ -103,9 +96,7 @@ function Headline({
 type DayStageProps = {
   date: string
   light: Light
-  /** What stands on the table; false for nothing. */
   food?: CutoutName | false
-  /** The big number and the word after it. */
   value: number
   unit: string
   goal: number | null
@@ -113,21 +104,13 @@ type DayStageProps = {
   words: ReadonlyArray<DayWord>
   actions?: ReactNode
   goalLink?: ReactNode
-  /** Shown in place of the words on a day with nothing logged. */
   empty?: ReactNode
   headingLevel?: 'h1' | 'h3'
-  /** The words land by themselves, for a page that has just loaded. */
   arriving?: boolean
-  /** Side padding or a page column. */
   inner?: string
   className?: string
 }
 
-/**
- * What is left today, and what was eaten. Each food's name is sized by the
- * square root of its calories, so a food with four times the calories is
- * twice as tall. The ground is the light of the hour.
- */
 export function DayStage({
   date,
   light,
@@ -147,7 +130,6 @@ export function DayStage({
 }: DayStageProps) {
   const style = LIGHTS[light]
   const standing = food === false ? null : (food ?? style.food)
-  // Many words are set a little smaller, so a full day stays one glance.
   const crowd = words.length > 9 ? 0.86 : 1
 
   const top = (

@@ -8,18 +8,12 @@ export type Meal = {
   protein: number
   carbs: number
   fats: number
-  /**
-   * null when no food in the meal reports it. When only some do, the value is
-   * a lower bound and the matching `*Complete` flag is false.
-   */
   fiber: number | null
   sugar: number | null
   fiberComplete?: boolean
   sugarComplete?: boolean
   hour: number
-  /** The account's daily calorie goal, when it has one. */
   goal?: number | null
-  /** "check" words the notes for a food not yet eaten. */
   context?: 'logged' | 'check'
 }
 
@@ -32,12 +26,9 @@ export type Verdict = {
   positives: Insight[]
   concerns: Insight[]
   suggestions: Insight[]
-  /** Facts shown for reference, without a judgement. */
   info: Insight[]
 }
 
-// Each note states the measured amount and, where it makes a claim, the claim
-// its source supports. The sources are listed on the How Kalora calculates page.
 const PROTEIN_HIGH = 25
 const PROTEIN_LOW = 15
 const FIBER_LOW = 5
@@ -69,8 +60,6 @@ export function generateMealVerdict(meal: Meal): Verdict {
     })
   }
 
-  // A partial total is a lower bound: it can show that a meal is high in
-  // fiber or sugar, never that it is low.
   const fiberComplete = meal.fiberComplete !== false
   if (meal.fiber !== null) {
     if (meal.fiber >= FIBER_HIGH) {

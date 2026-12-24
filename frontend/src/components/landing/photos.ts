@@ -20,7 +20,6 @@ export type PhotoCrop = {
 export type Photo = {
   alt: string
   crop: PhotoCrop
-  /** A different crop for phones. */
   mobile?: PhotoCrop
 }
 
@@ -51,23 +50,6 @@ export const burger: Photo = {
   },
 }
 
-// Unsplash License. Fries: @mitchel3uo, unsplash.com/photos/ChXHveqrb28. Mirrored.
-export const fries: Photo = {
-  alt: 'French fries in a wire basket on a wooden table',
-  crop: {
-    name: 'fries-wide',
-    widths: [960, 1600, 2400],
-    width: 2400,
-    height: 1600,
-  },
-  mobile: {
-    name: 'fries-crop',
-    widths: [720, 1200],
-    width: 1200,
-    height: 1000,
-  },
-}
-
 // Unsplash License. Croissants: @picoftasty, unsplash.com/photos/m9pzwmxm2rk.
 export const croissant: Photo = {
   alt: 'Two croissants on slate under falling sugar',
@@ -79,17 +61,8 @@ export const croissant: Photo = {
   },
 }
 
+// Unsplash License. Fries: @mitchel3uo, unsplash.com/photos/ChXHveqrb28. Mirrored.
 // Unsplash License. Avocado: @marinesin, unsplash.com/photos/EV8w8HA4Zpw.
-export const avocado: Photo = {
-  alt: 'An avocado half beside a whole avocado on dark wood',
-  crop: {
-    name: 'avocado',
-    widths: [720, 1200],
-    width: 1200,
-    height: 1500,
-  },
-}
-
 /*
  * The cut-outs in images/landing/cutouts come from the same four photographs.
  * The chicken is from the Pexels License: @alleksana,

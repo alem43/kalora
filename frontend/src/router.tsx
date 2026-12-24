@@ -3,8 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routeTree } from './routeTree.gen'
 
 export function getRouter() {
-  // getRouter runs once per request on the server, so cached data can never
-  // be shared between visitors.
   const queryClient = new QueryClient()
 
   const router = createTanStackRouter({

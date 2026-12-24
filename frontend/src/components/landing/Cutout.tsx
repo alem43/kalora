@@ -6,11 +6,6 @@ import { cn } from '@/lib/utils'
 const set = (name: string, widths: ReadonlyArray<number>, type: string) =>
   widths.map((w) => `${cutoutUrl(`${name}-${w}.${type}`)} ${w}w`).join(', ')
 
-/**
- * A food standing on whatever is below it. The box is exactly the food, so its
- * bottom edge is where the food touches the table. Set the width with
- * `className` or `style`.
- */
 export function Cutout({
   name,
   sizes,
@@ -22,7 +17,6 @@ export function Cutout({
 }: {
   name: CutoutName
   sizes: string
-  /** Shadow strength, 0 to 1. */
   shadow?: number
   decorative?: boolean
   loading?: 'lazy' | 'eager'
@@ -36,7 +30,6 @@ export function Cutout({
       className={cn('block', className)}
       style={{ aspectRatio: `${c.width} / ${c.height}`, ...style }}
     >
-      {/* Its own box, so callers can position the outer one freely. */}
       <span className="relative block size-full">
         <img
           src={cutoutUrl(`${name}-shadow.webp`)}
@@ -76,7 +69,6 @@ export function Cutout({
   )
 }
 
-/** The slate board from the hero photograph, empty. */
 export function Slate({
   sizes,
   className,

@@ -33,16 +33,11 @@ type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onFoodLogged?: () => unknown
-  /** Where focus goes when the dialog closes: the button that opened it. */
   returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 type Status = 'editing' | 'saving' | 'saved' | 'error'
 
-/**
- * Shows a food's nutrients and notes before eating. Nothing is saved unless the
- * user logs it. Uses the API's default search scope, unlike FoodLog.
- */
 export function ShouldIEatThis({
   open,
   onOpenChange,

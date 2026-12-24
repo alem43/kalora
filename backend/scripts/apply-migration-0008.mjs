@@ -1,13 +1,3 @@
-// Applies migration 0008 to a database whose schema was pushed rather than
-// migrated (no __drizzle_migrations table). Databases that have that table
-// should use `pnpm drizzle-kit migrate` instead, so its record stays in step.
-//
-//   node scripts/check-migration.mjs --from-env     # rehearse first
-//   node scripts/apply-migration-0008.mjs --confirm
-//
-// Uses DATABASE_URL and DATABASE_AUTH_TOKEN from backend/.env or the shell. The
-// statements run as one transaction: either all of them apply or none do.
-
 import fs from "node:fs";
 import {connectFromEnv} from "./lib/database.mjs";
 
@@ -46,8 +36,6 @@ try {
   }
 
   const rows = await count();
-  // client.migrate runs the batch in one transaction with foreign key checks
-  // off, as drizzle-kit does.
   await db.migrate(statements);
 
   const after = await notNull();

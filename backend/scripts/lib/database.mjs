@@ -1,22 +1,16 @@
 import "dotenv/config";
 import {createClient} from "@libsql/client";
 
-/** The database named by DATABASE_URL and DATABASE_AUTH_TOKEN (backend/.env or the shell). */
 export function connectFromEnv() {
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error("DATABASE_URL is not set (backend/.env or the shell).");
     process.exit(1);
   }
-  // Printed so a run against the wrong database is noticed; the token never is.
   console.log(`database: ${new URL(url).host || url}`);
   return createClient({url, authToken: process.env.DATABASE_AUTH_TOKEN});
 }
 
-/**
- * Copies every table, index and AUTOINCREMENT counter from `remote` into the
- * empty `local` database. Only SELECTs run against `remote`.
- */
 export async function copyDatabase(remote, local) {
   await local.execute("PRAGMA foreign_keys = OFF");
   const objects = (

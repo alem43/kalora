@@ -1,8 +1,5 @@
 import * as z from 'zod'
 
-// Without this, zod probes for eval support with `Function('')`, which the
-// Content Security Policy reports (and would block once enforced). Its
-// non-JIT parser is plenty fast for these small forms.
 z.config({ jitless: true })
 
 export const loginSchema = z.object({

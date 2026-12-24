@@ -24,14 +24,6 @@ const logLine = (key: CutoutName) => {
   return `${e.time} · ${e.grams} g · ${formatNumber(e.nutrients.calories)} kcal`
 }
 
-/*
- * The pinned stage. Lengths are in --u, 1% of the window's width at most. It
- * stops growing on large screens and shrinks when the window is short. Horizontal places are in window widths.
- *
- * `stop` is where on the track the food stands; `x` is where that food is on
- * screen once the track has moved there. The next stop is far enough that the
- * last food has left the running total clear.
- */
 const STATIONS: ReadonlyArray<{
   key: CutoutName
   stop: number
@@ -46,7 +38,6 @@ const STATIONS: ReadonlyArray<{
   { key: 'burger', stop: 2.82, x: 0.76, labelX: 0.76, width: 42.4 },
 ]
 
-/** Scroll progress at which the track reaches each stop. */
 const ARRIVALS = [
   [0.02, 0],
   [0.3, 0.95],
@@ -54,7 +45,6 @@ const ARRIVALS = [
   [0.88, 2.82],
 ] as const
 
-/** Track position, in window widths. It slows down at every stop. */
 function trackAt(p: number) {
   for (let i = 1; i < ARRIVALS.length; i++) {
     const [p0, x0] = ARRIVALS[i - 1]
@@ -67,7 +57,6 @@ function trackAt(p: number) {
   return ARRIVALS[ARRIVALS.length - 1][1]
 }
 
-/** When each food is added to the total, as a window of progress. */
 const COUNTS: ReadonlyArray<[CutoutName, number, number]> = [
   ['chicken', 0.2, 0.26],
   ['fries', 0.26, 0.32],
@@ -75,26 +64,18 @@ const COUNTS: ReadonlyArray<[CutoutName, number, number]> = [
   ['burger', 0.79, 0.89],
 ]
 
-/** Half the slant of the edge between two times of day, in window widths. */
 const SLANT = 0.0625
 
-const DIGITS = 5 // "1,779"
+const DIGITS = 5
 
-/** Cell widths in em, as set by `digit-cell`. */
 const CELL = 0.53
 const COMMA = 0.2
 
-/** How far left a number of `length` characters moves, past its empty cells. */
 const inset = (length: number) => {
   const empty = DIGITS - length
   return `translateX(${empty > 1 ? -(empty - 1) * CELL - COMMA : -empty * CELL}em)`
 }
 
-/**
- * Writes the running total into fixed-width cells, touching only what changed.
- * Empty cells keep their place and the row moves by transform, so a longer
- * number never shifts the layout.
- */
 function writeTotal(root: HTMLElement, value: number) {
   const number = formatNumber(value)
   const text = number.padStart(DIGITS, ' ')
@@ -106,7 +87,6 @@ function writeTotal(root: HTMLElement, value: number) {
   }
 }
 
-/** Everything written on the wall. Drawn twice: in ink by day, in paper by night. */
 function Wall({
   totalRef,
   labelsRef,
@@ -171,7 +151,6 @@ function Wall({
   )
 }
 
-/** A time of day: the wall and the table in one light, with a slanted leading edge. */
 function Light({
   ref,
   wall,
@@ -216,7 +195,6 @@ function Stage() {
     if (!el) return
     let shown = -1
     return driveWhen(STAGE_QUERY, el, ({ p, top, vw, vh }) => {
-      // Before the stage pins, the first food slides in as the page scrolls up.
       const entering = range(top, 0, vh * 0.9)
       const track = trackAt(p) - 0.32 * entering ** 2
       const moved = `translate3d(${-track * vw}px, 0, 0)`
@@ -366,7 +344,6 @@ const CARD_WIDTH: Record<CutoutName, string> = {
   burger: 'left-1/2 w-[80%] -translate-x-1/2',
 }
 
-/** The same day as a row to swipe: phones, reduced motion and no JavaScript. */
 function SwipeRow() {
   return (
     <div className="bg-paper py-14 md:py-20 stage:hidden">
@@ -378,7 +355,6 @@ function SwipeRow() {
       <div
         role="region"
         aria-label="One example day, meal by meal"
-        // Scrollable, so the keyboard needs a way in.
         tabIndex={0}
         className="mt-8 snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:-outline-offset-4"
       >
@@ -441,7 +417,6 @@ export function OneDay() {
   return (
     <section aria-label="One day, logged" className="relative bg-paper">
       <SwipeRow />
-      {/* What the pinned stage shows, for screen readers. */}
       <div className="hidden stage:block">
         <div className="sr-only">
           <h2>{HEADING}</h2>

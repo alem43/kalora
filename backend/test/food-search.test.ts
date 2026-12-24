@@ -4,7 +4,6 @@ import {test} from "node:test";
 import {isBranded, normalizeFood, rankFoods, type UsdaFood} from "../src/utils/food-search.js";
 import {searchIndex} from "../src/utils/food-index.js";
 
-// Real USDA search records, trimmed to the nutrients Kalora reads.
 type FixtureRow = [number, string, string, string, Array<[number, string, number]>];
 const fixture: Record<string, FixtureRow[]> = JSON.parse(
   fs.readFileSync(new URL("./fixtures/usda-search.json", import.meta.url), "utf8"),

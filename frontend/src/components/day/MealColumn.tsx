@@ -9,7 +9,6 @@ const COLUMNS: Record<number, string> = {
   3: '@4xl:grid-cols-3',
 }
 
-/** The day's meals side by side, each in its own light, as one wall. */
 export function MealWall({
   count,
   className,
@@ -33,7 +32,6 @@ export function MealWall({
   )
 }
 
-/** One meal: what was in it, and what Kalora noticed. */
 export function MealColumn({
   meal,
   kcal,
@@ -48,9 +46,7 @@ export function MealColumn({
   summary?: ReactNode
   notes?: ReactNode
   headingLevel?: 'h2' | 'h3' | 'h4'
-  /** The day's only meal: the notes go beside the entries. */
   wide?: boolean
-  /** The entries, as list items. */
   children: ReactNode
 }) {
   const title = meal.charAt(0).toUpperCase() + meal.slice(1)
@@ -88,7 +84,6 @@ export function MealColumn({
   )
 }
 
-/** A food in a meal. `action` sits under the calories. */
 export function EntryLine({
   name,
   kcal,

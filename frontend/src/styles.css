@@ -221,6 +221,8 @@ body,
 
   /* The hero on first load: the lines rise one after another, the burger settles. */
   --animate-line-in: line-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* A food's name landing on the wall. */
+  --animate-word-in: word-in 650ms var(--ease-spring) both;
   --animate-settle: settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   /* A small overshoot, for things that are picked up, put down or let go. */
@@ -255,6 +257,13 @@ body,
     }
     84% {
       transform: translateY(0) scale(1.015, 0.985);
+    }
+  }
+
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.75rem);
     }
   }
 
@@ -321,17 +330,24 @@ body,
   letter-spacing: 0;
 }
 
-/* The window a digit rolls in. A clip path keeps the baseline, overflow would not. */
+/* The window a digit rolls in. The window lies over an invisible digit, which
+   keeps the baseline and the width. The negative margin gives back the extra
+   line height that keeps neighbouring digits out of view. */
 @utility digit-roll {
   position: relative;
-  clip-path: inset(-0.06em -0.1em);
+  line-height: 1.2;
+  margin-block: -0.14em;
 
   & > :last-child {
     position: absolute;
-    inset: 0 0 auto;
-    transition: transform 420ms var(--ease-soft);
+    inset: 0;
+    overflow: hidden;
   }
   & > :last-child > * {
+    display: block;
+    transition: transform 420ms var(--ease-soft);
+  }
+  & > :last-child > * > * {
     display: block;
   }
 }
@@ -373,25 +389,6 @@ body,
   &:active::before {
     transform: skewX(-14deg) scaleX(1);
     transform-origin: 0 50%;
-  }
-}
-
-/* A food you can almost pick up: it rises under the pointer and its shadow lets go. */
-@utility food-lift {
-  & [data-food],
-  & [data-shadow] {
-    transition: transform 700ms var(--ease-spring);
-  }
-  & [data-food] {
-    transform-origin: 50% 100%;
-  }
-  @media (hover: hover) {
-    &:hover [data-food] {
-      transform: translateY(-1rem) rotate(-3deg);
-    }
-    &:hover [data-shadow] {
-      transform: translateX(-2%) scale(0.94);
-    }
   }
 }
 

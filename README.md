@@ -54,7 +54,7 @@ and paste the generated link here (on its own line). Then delete this comment.
 | **Food logging** | Search a food, enter grams, get calories, protein, carbs, fat, fiber and sugar for that exact amount. |
 | **"Should I eat this?"** | Check a food before eating it. Pick an amount and a meal. Nothing is saved unless you log it. |
 | **Daily target** | Calorie goal calculated at registration from the user's profile (Mifflin-St Jeor equation). |
-| **Daybook dashboard** | Large calorie readout with gram macros, a 24-hour day line and every meal with its entries. |
+| **Today** | What is left of the goal in big letters, every food as a word sized by its calories, and each meal with its entries and notes. The ground follows the time of day. |
 | **Meal notes** | Plain-language note on each meal, from transparent rules about protein, fiber, sugar, calories and time of day. Rule-based, not AI. |
 | **Insights** | After five entries, the log is checked for three patterns: late-evening calories, low-protein breakfasts and weekend calories. |
 | **Accounts** | Email/password or Google sign-in, with onboarding for new Google users. |

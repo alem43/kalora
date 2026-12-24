@@ -30,10 +30,12 @@ export function Digits({
             <span key={key} className="digit-roll digit-cell">
               {/* Holds the width and the baseline; the strip rolls over it. */}
               <span className="invisible">0</span>
-              <span style={{ transform: `translateY(-${char}0%)` }}>
-                {STRIP.map((d) => (
-                  <span key={d}>{d}</span>
-                ))}
+              <span>
+                <span style={{ transform: `translateY(-${char}0%)` }}>
+                  {STRIP.map((d) => (
+                    <span key={d}>{d}</span>
+                  ))}
+                </span>
               </span>
             </span>
           )

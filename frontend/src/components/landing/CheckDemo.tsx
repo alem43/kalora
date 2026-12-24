@@ -19,7 +19,7 @@ const CHOICES: ReadonlyArray<{
   { key: 'croissant', max: 240, width: 50 },
   { key: 'chicken', max: 400, width: 49 },
   { key: 'fries', max: 260, width: 56 },
-  { key: 'avocado', max: 250, width: 34.5 },
+  { key: 'avocado', max: 250, width: 27 },
 ]
 
 const usual = (key: CutoutName) => ENTRIES.find((e) => e.key === key)!
@@ -78,7 +78,6 @@ export function CheckDemo() {
               >
                 <Cutout
                   name={c.key}
-                  className="pointer-events-auto food-lift"
                   shadow={0.75}
                   sizes="(min-width: 64rem) 34vw, 60vw"
                 />
@@ -139,7 +138,7 @@ export function CheckDemo() {
               <label
                 key={c.key}
                 className={cn(
-                  'group/pick flex h-13 cursor-pointer items-center gap-2 pr-2.5 pl-2 font-medium transition-[background-color,scale] duration-150 ease-soft select-none hover:bg-paper-deep active:scale-[0.97] has-checked:bg-leaf has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring md:h-16 md:gap-3 md:pr-5 md:pl-3.5 md:text-[1.0625rem]',
+                  'flex h-13 cursor-pointer items-center gap-2 pr-2.5 pl-2 font-medium transition-[background-color,scale] duration-150 ease-soft select-none hover:bg-paper-deep active:scale-[0.97] has-checked:bg-leaf has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring md:h-16 md:gap-3 md:pr-5 md:pl-3.5 md:text-[1.0625rem]',
                 )}
               >
                 <input
@@ -159,7 +158,7 @@ export function CheckDemo() {
                   width={cutouts[c.key].width}
                   height={cutouts[c.key].height}
                   loading="lazy"
-                  className="h-8 w-auto transition-transform duration-500 ease-spring group-hover/pick:-translate-y-1.5 group-hover/pick:-rotate-6 md:h-11"
+                  className="h-8 w-auto md:h-11"
                 />
                 {usual(c.key).name}
               </label>

@@ -1,6 +1,6 @@
 import { formatNumber } from '#/lib/nutrients'
 import { DayStage } from '../day/DayStage'
-import { MealColumn } from '../day/MealColumn'
+import { EntryLine, MealColumn, MealWall } from '../day/MealColumn'
 import { MealNotes } from '../MealNotes'
 import { Cutout } from './Cutout'
 import {
@@ -13,14 +13,17 @@ import {
 } from './data'
 import { Button } from '@/components/ui/button'
 
-/** The dashboard's own components, filled with the example day. */
+/** The Today page's own components, filled with the example day. */
 function Dashboard() {
   return (
     <div className="bg-paper text-ink">
       <DayStage
         date="Your day so far"
+        light="afternoon"
+        food={false}
         headingLevel="h3"
-        headline={`${DAY_LEFT} left`}
+        value={DAY_LEFT}
+        unit="left"
         goal={DAY_GOAL}
         totals={DAY_TOTALS}
         words={ENTRIES.map((e) => ({
@@ -36,26 +39,29 @@ function Dashboard() {
           </>
         }
       />
-      <div className="@container">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-x-11 gap-y-11 px-5 py-9 @3xl:px-12 @3xl:py-13">
-          {MEALS.map((m) => (
-            <MealColumn
-              key={m.meal}
-              headingLevel="h4"
-              title={m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}
-              kcal={m.totals.calories}
-              entries={m.entries.map((e) => ({
-                id: e.key,
-                name: e.description,
-                kcal: e.nutrients.calories,
-                grams: e.grams,
-                time: e.time,
-              }))}
-              notes={<MealNotes verdict={m.verdict} />}
-            />
-          ))}
-        </div>
-      </div>
+      <MealWall count={MEALS.length}>
+        {MEALS.map((m) => (
+          <MealColumn
+            key={m.meal}
+            headingLevel="h4"
+            meal={m.meal}
+            kcal={m.totals.calories}
+            notes={
+              <MealNotes verdict={m.verdict} className="bg-paper text-ink" />
+            }
+          >
+            {m.entries.map((e) => (
+              <li key={e.key}>
+                <EntryLine
+                  name={e.description}
+                  kcal={e.nutrients.calories}
+                  meta={`${e.time}, ${e.grams} g`}
+                />
+              </li>
+            ))}
+          </MealColumn>
+        ))}
+      </MealWall>
     </div>
   )
 }
@@ -113,7 +119,7 @@ export function AppPreview() {
           aria-label={`Kalora's dashboard with the example day: ${DAY_LEFT} kcal left of ${formatNumber(DAY_GOAL)}, five foods with their times and calories, and a note for each meal. Beside it, the insights page on a phone.`}
           className="relative mt-10 md:mt-12"
         >
-          <div inert aria-hidden="true" className="xl:pr-[17.5rem]">
+          <div inert aria-hidden="true" className="xl:pr-[20.5rem]">
             <div className="max-xl:h-[62rem] max-xl:overflow-hidden max-md:mx-auto max-md:h-[56rem] max-md:max-w-[24rem] max-md:rounded-t-[2.75rem] max-md:border-[0.625rem] max-md:border-b-0 max-md:border-night">
               <Dashboard />
             </div>
@@ -124,8 +130,8 @@ export function AppPreview() {
               name="fries"
               decorative
               shadow={0.8}
-              sizes="27rem"
-              className="absolute top-[50.5rem] right-[-3rem] hidden w-[26.5rem] xl:block"
+              sizes="24rem"
+              className="absolute top-[50.5rem] right-[-3rem] hidden w-[24rem] xl:block"
             />
           </div>
         </div>

@@ -47,8 +47,8 @@ export function BothCount() {
         <Cutout
           name="avocado"
           shadow={0.55}
-          sizes="(min-width: 48rem) 42vw, 70vw"
-          className="food-lift absolute right-[-2%] bottom-[calc(100%-31.5rem)] w-[min(69vw,20rem)] md:right-auto md:bottom-[calc(100%-40.4*var(--u))] md:left-[calc(57*var(--u))] md:w-[calc(41.6*var(--u))]"
+          sizes="(min-width: 48rem) 34vw, 56vw"
+          className="absolute right-4 bottom-[calc(100%-31rem)] w-[min(54vw,16rem)] md:right-auto md:bottom-[calc(100%-40.4*var(--u))] md:left-[calc(59*var(--u))] md:w-[calc(33*var(--u))]"
         />
         <Facts
           food="avocado"
@@ -59,7 +59,7 @@ export function BothCount() {
           name="croissant"
           shadow={0.6}
           sizes="(min-width: 48rem) 54vw, 100vw"
-          className="food-lift absolute bottom-[4.5rem] left-[-6%] w-[min(100vw,30rem)] md:bottom-[calc(-9*var(--u))] md:left-[calc(-12*var(--u))] md:w-[calc(54*var(--u))]"
+          className="absolute bottom-[4.5rem] left-[-6%] w-[min(100vw,30rem)] md:bottom-[calc(-9*var(--u))] md:left-[calc(-12*var(--u))] md:w-[calc(54*var(--u))]"
         />
         <Facts
           food="croissant"

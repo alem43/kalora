@@ -42,7 +42,7 @@ const STATIONS: ReadonlyArray<{
   { key: 'croissant', stop: 0, x: 0.7, labelX: 0.7, width: 44.5 },
   { key: 'chicken', stop: 0.95, x: 0.42, labelX: 0.42, width: 34.7 },
   { key: 'fries', stop: 0.95, x: 0.7, labelX: 0.74, width: 41 },
-  { key: 'avocado', stop: 1.9, x: 0.74, labelX: 0.74, width: 30.5 },
+  { key: 'avocado', stop: 1.9, x: 0.74, labelX: 0.74, width: 25 },
   { key: 'burger', stop: 2.82, x: 0.76, labelX: 0.76, width: 42.4 },
 ]
 
@@ -299,7 +299,7 @@ function Stage() {
                 name={s.key}
                 sizes={`${Math.round(s.width)}vw`}
                 className={cn(
-                  'relative food-lift',
+                  'relative',
                   s.key === 'burger' && 'mb-[calc(1.3*var(--u))]',
                 )}
               />
@@ -362,7 +362,7 @@ const CARD_WIDTH: Record<CutoutName, string> = {
   croissant: 'left-1/2 w-[92%] -translate-x-1/2',
   chicken: 'left-[4%] w-[58%]',
   fries: 'right-[-2%] w-[64%]',
-  avocado: 'left-1/2 w-[56%] -translate-x-1/2',
+  avocado: 'left-1/2 w-[46%] -translate-x-1/2',
   burger: 'left-1/2 w-[80%] -translate-x-1/2',
 }
 

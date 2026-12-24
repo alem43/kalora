@@ -198,7 +198,7 @@ export function ShouldIEatThis({
                     <label
                       key={cat}
                       className={cn(
-                        'relative flex h-12 cursor-pointer items-center justify-center text-[0.9375rem] font-medium capitalize text-ink transition-colors duration-150 ease-soft select-none hover:bg-tint has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring',
+                        'relative flex h-12 cursor-pointer items-center justify-center text-[0.9375rem] font-medium capitalize text-ink transition-colors duration-150 ease-soft select-none hover:bg-tint has-checked:bg-leaf has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring',
                         index % 2 === 1 && 'border-l border-ink',
                         index >= 2 && 'border-t border-ink sm:border-t-0',
                         index === 2 && 'sm:border-l',

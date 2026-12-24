@@ -5,6 +5,7 @@ import { formatNumber } from '#/lib/nutrients'
 import type { ReportedSum } from '#/lib/nutrients'
 import { ReportedGrams } from '#/components/ReportedGrams'
 import { MealNotes } from '#/components/MealNotes'
+import { EntryLine, MealColumn } from '#/components/day/MealColumn'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -27,7 +28,7 @@ export type MealTotals = {
 }
 
 type MealSectionProps = {
-  title: string
+  meal: string
   rows: Array<MealRow>
   totals: MealTotals
   verdict: Verdict
@@ -35,6 +36,7 @@ type MealSectionProps = {
   /** Entries added since the log was last loaded; they are highlighted once. */
   freshIds?: ReadonlySet<number>
   headingLevel?: 'h2' | 'h3'
+  wide?: boolean
 }
 
 function EntryRow({
@@ -70,47 +72,32 @@ function EntryRow({
   }
 
   return (
-    <li
-      className={cn(
-        'group/row py-2.5 transition-colors duration-150 ease-soft md:-mx-3 md:px-3 md:hover:bg-tint',
-        fresh && 'max-md:-mx-3 max-md:px-3 animate-entry-in',
-      )}
-    >
-      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 md:grid-cols-[4.75rem_minmax(0,1fr)_4rem_3.25rem_4rem]">
-        <span className="text-[0.9375rem] whitespace-nowrap text-ink-soft tabular-nums">
-          {row.date ? formatTime(row.date) : 'No time'}
-        </span>
-        <span className="text-base leading-snug break-words text-ink">
-          {row.name}
-        </span>
-        <span className="col-start-2 row-start-2 text-[0.9375rem] text-ink-soft tabular-nums md:col-start-auto md:row-start-auto md:text-right">
-          {formatNumber(row.quantity)} g
-        </span>
-        <span className="col-start-3 row-start-1 text-right text-base font-semibold text-ink tabular-nums md:col-start-auto md:row-start-auto">
-          {formatNumber(row.kcal)}
-          <span className="sr-only"> kcal</span>
-        </span>
-        <span className="col-start-3 row-start-2 justify-self-end md:col-start-auto md:row-start-auto">
-          {state === 'idle' ? (
+    <li className={cn('group/row', fresh && 'animate-word-in')}>
+      <EntryLine
+        name={row.name}
+        kcal={row.kcal}
+        meta={`${row.date ? formatTime(row.date) : 'No time'}, ${formatNumber(row.quantity)} g`}
+        action={
+          state === 'idle' ? (
             <Button
               ref={triggerRef}
               variant="link"
               size="xs"
-              className="h-auto min-h-6 px-0 text-[0.9375rem] font-normal text-ink-soft hover:text-ink pointer-coarse:min-h-11 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
+              className="h-auto min-h-6 px-0 text-[0.9375rem] font-normal text-current pointer-coarse:min-h-11 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
               onClick={() => setState('confirm')}
               aria-label={`Remove ${row.name}`}
             >
               Remove
             </Button>
-          ) : null}
-        </span>
-      </div>
+          ) : null
+        }
+      />
 
       {state !== 'idle' ? (
         <div
           role="group"
           aria-labelledby={promptId}
-          className="mt-3 flex animate-page-in flex-wrap items-center gap-x-4 gap-y-3 border border-ink bg-paper px-4 py-3"
+          className="mt-3 flex animate-page-in flex-wrap items-center gap-x-4 gap-y-3 border border-ink bg-paper px-4 py-3 text-ink [--ring:var(--leaf-ink)]"
         >
           <p
             id={promptId}
@@ -147,60 +134,57 @@ function EntryRow({
 }
 
 export function MealSection({
-  title,
+  meal,
   rows,
   totals,
   verdict,
   onRemove,
   freshIds,
   headingLevel = 'h2',
+  wide,
 }: MealSectionProps) {
-  const Heading = headingLevel
   const ordered = [...rows].sort(
     (a, b) => (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity),
   )
   const macros: Array<[string, ReportedSum]> = [
-    ['Protein', { value: totals.protein, complete: true }],
-    ['Carbs', { value: totals.carbs, complete: true }],
-    ['Fat', { value: totals.fat, complete: true }],
-    ['Fiber', totals.fiber],
-    ['Sugar', totals.sugar],
+    ['protein', { value: totals.protein, complete: true }],
+    ['carbs', { value: totals.carbs, complete: true }],
+    ['fat', { value: totals.fat, complete: true }],
+    ['fiber', totals.fiber],
+    ['sugar', totals.sugar],
   ]
 
   return (
-    <section aria-label={title} className="min-w-0">
-      <div className="flex items-baseline justify-between gap-4 md:mr-[4.75rem]">
-        <Heading className="type-heading text-ink">{title}</Heading>
-        <p className="text-base whitespace-nowrap text-ink-soft tabular-nums">
-          {formatNumber(totals.calories)} kcal
-        </p>
-      </div>
-      <p className="mt-1 text-[0.9375rem] text-ink-soft tabular-nums">
-        {macros.map(([label, { value, complete }], index) => (
-          <Fragment key={label}>
-            <span className="whitespace-nowrap">
-              {label}{' '}
-              <ReportedGrams value={value} complete={complete} unit=" g" />
-              {index < macros.length - 1 ? (
-                <span aria-hidden="true"> ·</span>
-              ) : null}
-            </span>{' '}
-          </Fragment>
-        ))}
-      </p>
-
-      <ol className="mt-4">
-        {ordered.map((row) => (
-          <EntryRow
-            key={row.id}
-            row={row}
-            fresh={freshIds?.has(row.id) ?? false}
-            onRemove={onRemove}
-          />
-        ))}
-      </ol>
-      <MealNotes verdict={verdict} className="mt-4" />
-    </section>
+    <MealColumn
+      meal={meal}
+      kcal={totals.calories}
+      headingLevel={headingLevel}
+      wide={wide}
+      summary={macros.map(([label, { value, complete }], index) => (
+        <Fragment key={label}>
+          <span className="whitespace-nowrap">
+            <ReportedGrams value={value} complete={complete} unit=" g" />{' '}
+            {label}
+            {index < macros.length - 1 ? ',' : ''}
+          </span>{' '}
+        </Fragment>
+      ))}
+      notes={
+        <MealNotes
+          verdict={verdict}
+          className="bg-paper text-ink [--ring:var(--leaf-ink)]"
+        />
+      }
+    >
+      {ordered.map((row) => (
+        <EntryRow
+          key={row.id}
+          row={row}
+          fresh={freshIds?.has(row.id) ?? false}
+          onRemove={onRemove}
+        />
+      ))}
+    </MealColumn>
   )
 }
 

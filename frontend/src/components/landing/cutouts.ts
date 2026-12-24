@@ -45,11 +45,11 @@ export const cutouts = {
   },
   avocado: {
     alt: 'Avocado half beside a whole avocado',
-    widths: [480, 860],
-    width: 860,
-    height: 971,
-    shadowWidth: 1380,
-    shadowHeight: 336,
+    widths: [400, 698],
+    width: 698,
+    height: 1007,
+    shadowWidth: 1218,
+    shadowHeight: 340,
   },
   burger: {
     alt: 'Cheeseburger',

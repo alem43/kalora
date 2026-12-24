@@ -125,7 +125,7 @@ The interface is built around a "Daybook" idea: your day reads like a page, not 
 ![#173A27](https://img.shields.io/badge/%23173A27-173A27?style=flat-square)
 ![#82B85A](https://img.shields.io/badge/%2382B85A-82B85A?style=flat-square)
 
-Type: Geist for UI and body text, Instrument Serif for display headlines. Animations are short micro-interactions and respect `prefers-reduced-motion`.
+Type: Asap for UI and body text, Amarante for headlines and big numbers. The two scroll effects on the landing page and all other animations respect `prefers-reduced-motion`.
 
 ## Running locally
 

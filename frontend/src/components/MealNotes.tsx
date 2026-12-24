@@ -62,7 +62,7 @@ export function MealNotes({
 
   if (mode === 'full') {
     return (
-      <div className={cn('border-l-[3px] border-leaf pl-4', className)}>
+      <div className={cn('bg-paper-deep px-4 pt-3.5 pb-4', className)}>
         <NoteGroups verdict={verdict} />
       </div>
     )
@@ -70,8 +70,8 @@ export function MealNotes({
 
   const lead = leadNote(notes)!
   return (
-    <div className={cn('border-l-[3px] border-leaf pl-4', className)}>
-      <p className="type-body text-ink-soft">
+    <div className={cn('bg-paper-deep px-4 pt-3.5 pb-4', className)}>
+      <p className="type-body text-ink">
         <span className="font-semibold text-ink">{lead.label}.</span>{' '}
         {lead.text}
       </p>

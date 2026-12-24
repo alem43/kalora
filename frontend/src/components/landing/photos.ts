@@ -89,3 +89,10 @@ export const avocado: Photo = {
     height: 1500,
   },
 }
+
+/*
+ * The cut-outs in images/landing/cutouts come from the same four photographs.
+ * The chicken is from the Pexels License: @alleksana,
+ * pexels.com/photo/sliced-brown-meat-on-black-surface-6107766. The slate board
+ * is the one under the burger, with the burger painted out.
+ */

@@ -1,19 +1,19 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
-@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource-variable/asap';
+@import '@fontsource/amarante/400.css';
 
 /*
  * Kalora design tokens.
  *
- * One ink on one paper, with avocado as the only spot colour. The brand tokens
- * in :root are the source of truth. The shadcn semantic tokens (--background,
- * --primary ...) only point at them, so components/ui inherit the brand.
+ * Avocado greens on paper; every other colour comes from food photographs. The
+ * brand tokens in :root are the source of truth. The shadcn semantic tokens
+ * (--background, --primary ...) only point at them, so components/ui inherit
+ * the brand.
  *
- * Structure comes from type scale, spacing and alignment. Rules are 1px and
- * rare. Corners are square. Circles are reserved for marks drawn from the logo
- * and for data points.
+ * Depth comes from photographs, their contact shadows and overlap, never from
+ * drop shadows on boxes. Corners are square.
  *
  * --radius and --border keep their shadcn values for components that rely on
  * them. Square corners and ink borders are set per component.
@@ -24,28 +24,44 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Scroll-driven stages. Without JavaScript, with reduced motion or on a small
+ * screen the static version of the same content is shown instead. The queries
+ * are repeated in lib/stage.ts.
+ */
+@custom-variant motion {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    @slot;
+  }
+}
+@custom-variant stage {
+  @media (min-width: 48rem) and (min-height: 34rem) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    @slot;
+  }
+}
+
+/*
  * Metric-matched fallback faces. While a web font loads, text is set in a local
  * font scaled to the same proportions, so the swap does not move the layout.
  * size-adjust = web text width / fallback text width (English sample). The
  * overrides are the web font's ascent, descent and line gap divided by
- * (unitsPerEm * size-adjust). Geist and Instrument Serif were measured from the
- * shipped woff2 files against Arial / Times New Roman metrics (Liberation).
+ * (unitsPerEm * size-adjust). Asap and Amarante were measured from the shipped
+ * files against Arial / Times New Roman metrics (Liberation).
  */
 @font-face {
-  font-family: 'Geist Fallback';
+  font-family: 'Asap Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Helvetica');
-  size-adjust: 103.76%;
-  ascent-override: 96.86%;
-  descent-override: 28.43%;
+  size-adjust: 98.41%;
+  ascent-override: 94.91%;
+  descent-override: 21.54%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Instrument Serif Fallback';
+  font-family: 'Amarante Fallback';
   src: local('Times New Roman'), local('Liberation Serif'), local('Times');
-  size-adjust: 81.66%;
-  ascent-override: 121.24%;
-  descent-override: 37.96%;
+  size-adjust: 110.15%;
+  ascent-override: 89.55%;
+  descent-override: 23.94%;
   line-gap-override: 0%;
 }
 
@@ -79,6 +95,15 @@ body,
   --leaf: #82b85a;
   --leaf-hover: #74aa4d;
   --leaf-ink: #3f6b3a;
+
+  /* The light through the day, wall and table: morning is paper. Ink text on
+     all of them except evening, which takes paper (4.9:1). */
+  --paper-deep: #e4eedb;
+  --noon: #dfebd2;
+  --noon-deep: #cbdcb8;
+  --leaf-deep: #74ad4d;
+  --evening: #4a7a43;
+  --night: #0a0706; /* the dark of the photographs */
 
   /* Functional only: errors and destructive actions. 6.8:1 on paper. */
   --danger: #9e3434;
@@ -122,11 +147,10 @@ body,
 
 @theme inline {
   --font-sans:
-    'Geist Variable', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
-  /* Display only: one headline per screen. Never UI, numbers or labels. */
-  --font-serif:
-    'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
-  --font-heading: var(--font-sans);
+    'Asap Variable', 'Asap Fallback', ui-sans-serif, system-ui, sans-serif;
+  /* Headlines and big numbers. One weight: never set it bold. */
+  --font-display: 'Amarante', 'Amarante Fallback', ui-serif, Georgia, serif;
+  --font-heading: var(--font-display);
 
   --color-paper: var(--paper);
   --color-surface: var(--surface);
@@ -143,6 +167,12 @@ body,
   --color-leaf: var(--leaf);
   --color-leaf-hover: var(--leaf-hover);
   --color-leaf-ink: var(--leaf-ink);
+  --color-paper-deep: var(--paper-deep);
+  --color-noon: var(--noon);
+  --color-noon-deep: var(--noon-deep);
+  --color-leaf-deep: var(--leaf-deep);
+  --color-evening: var(--evening);
+  --color-night: var(--night);
   --color-danger: var(--danger);
 
   --color-chart-5: var(--chart-5);
@@ -186,6 +216,16 @@ body,
   --animate-page-in: page-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-entry-in: entry-in 1.8s cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* A food being put down on the slate. */
+  --animate-serve: serve 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes serve {
+    from {
+      opacity: 0;
+      transform: translateY(-1.5rem);
+    }
+  }
+
   @keyframes page-in {
     from {
       opacity: 0;
@@ -212,46 +252,54 @@ body,
 }
 
 /*
- * Type roles. Geist carries the interface: navigation, numbers, labels, food,
- * buttons and running text. Instrument Serif is the brand voice and appears
- * once per screen at most, as a display headline (type-display, type-title).
- * Weights: numerals 330, headings 600, buttons and navigation 500, text 400.
+ * Type roles. Asap carries text, buttons, labels, forms and tables; its digits
+ * share one width. Amarante, the readable relative of the lettering in the
+ * logo, carries headlines and big numbers.
  * Running text is 15px or larger. There are no tracked micro-labels.
  * Sizes are fluid between 320px and 1440px viewports.
  */
-@utility type-display {
-  font-family: var(--font-serif);
-  font-size: clamp(3rem, 1.4rem + 6vw, 7rem);
+@utility display {
+  font-family: var(--font-display);
   font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.015em;
+  font-synthesis: none;
+  letter-spacing: -0.025em;
+  word-spacing: -0.1em;
+}
+
+/* A number whose digits change. Amarante's digits differ in width, so each one
+   sits in a cell of its own (see components/Digits). */
+@utility digit-cell {
+  display: inline-block;
+  width: 0.53em;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+@utility type-display {
+  @apply display;
+  font-size: clamp(2.875rem, 1.4rem + 5.2vw, 6.25rem);
+  line-height: 0.98;
   text-wrap: balance;
 }
 
 @utility type-title {
-  font-family: var(--font-serif);
-  font-size: clamp(2.375rem, 1.9rem + 1.5vw, 3.375rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  @apply display;
+  font-size: clamp(2.25rem, 1.8rem + 1.5vw, 3.125rem);
+  line-height: 1.02;
   text-wrap: balance;
 }
 
 @utility type-heading {
-  font-family: var(--font-sans);
-  font-size: clamp(1.3125rem, 1.25rem + 0.25vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.018em;
+  @apply display;
+  font-size: clamp(1.625rem, 1.5rem + 0.5vw, 2rem);
+  line-height: 1.1;
   text-wrap: balance;
 }
 
 @utility type-numeral {
-  font-family: var(--font-sans);
-  font-size: clamp(5.5rem, 3rem + 8.5vw, 10.5rem);
-  font-weight: 330;
-  line-height: 0.82;
-  letter-spacing: -0.052em;
+  @apply display;
+  font-size: clamp(5rem, 3rem + 7.5vw, 9.5rem);
+  line-height: 0.92;
 }
 
 @utility type-subheading {
@@ -315,28 +363,42 @@ body,
   }
 }
 
+/* The amount slider: a 44px thumb on a thin ink line. */
+@utility amount-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 4px
+    no-repeat;
+  cursor: grab;
+  touch-action: pan-y;
+
+  &:active {
+    cursor: grabbing;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+    background: var(--leaf);
+  }
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+    background: var(--leaf);
+  }
+}
+
 /* Comfortable reading width for running text. */
 @utility measure {
   max-width: 62ch;
-}
-
-/*
- * Grades a photograph into the brand: every pixel darker than ink-deep is
- * lifted to it, so shadows read as Kalora green while the food keeps its own
- * colour. Place it directly above the image.
- */
-@utility photo-grade {
-  background-color: var(--ink-deep);
-  mix-blend-mode: lighten;
-  pointer-events: none;
-}
-
-/* Fine film grain over dark photographic sections. */
-@utility grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.07;
-  mix-blend-mode: overlay;
-  pointer-events: none;
 }
 
 /* Page column shared by the shell and page content. */
@@ -352,8 +414,21 @@ body,
     @apply border-border outline-ring;
   }
 
+  /* One short entrance per landing section. lib/stage.ts marks only what is
+     still below the first screen, so nothing waits on JavaScript to appear. */
+  [data-reveal='wait'] {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  [data-reveal='shown'] {
+    transition:
+      opacity 600ms var(--ease-soft),
+      transform 600ms var(--ease-soft);
+  }
+
   html {
     @apply font-sans;
+    font-synthesis-weight: none;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: calc(var(--shell-header-h) + 1.5rem);

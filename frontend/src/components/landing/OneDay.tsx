@@ -25,8 +25,8 @@ const logLine = (key: CutoutName) => {
 }
 
 /*
- * The pinned stage. Lengths are in --u, 1% of the width of a 1440 x 900 window,
- * or less when the window is short. Horizontal places are in window widths.
+ * The pinned stage. Lengths are in --u, 1% of the window's width at most. It
+ * stops growing on large screens and shrinks when the window is short. Horizontal places are in window widths.
  *
  * `stop` is where on the track the food stands; `x` is where that food is on
  * screen once the track has moved there. The next stop is far enough that the
@@ -119,7 +119,7 @@ function Wall({
   return (
     <>
       <div className="absolute inset-x-0 top-[calc(var(--mid)-26.1*var(--u))]">
-        <div className="container-page max-w-[max(85rem,calc(94.4*var(--u)))]">
+        <div className="container-page">
           <div className="flex items-baseline justify-between gap-8">
             <p className="display text-[calc(3.75*var(--u))] leading-none whitespace-nowrap">
               {HEADING}
@@ -258,7 +258,7 @@ function Stage() {
       aria-hidden="true"
       className="hidden h-[340svh] stage:block"
     >
-      <div className="sticky top-0 h-svh overflow-hidden bg-paper text-ink [--mid:calc(var(--shell-header-h)+(100svh-var(--shell-header-h))/2)] [--table:calc(var(--mid)+11.25*var(--u))] [--u:min(1vw,calc((100svh-var(--shell-header-h))/57.2))]">
+      <div className="sticky top-0 h-svh overflow-hidden bg-paper text-ink [--mid:calc(var(--shell-header-h)+(100svh-var(--shell-header-h))/2)] [--table:calc(var(--mid)+11.25*var(--u))] [--u:min(0.9vw,calc((100svh-var(--shell-header-h))/64),0.875rem)]">
         <div className="absolute inset-x-0 top-(--table) bottom-0 bg-paper-deep" />
         <Light ref={noon} wall="bg-noon" table="bg-noon-deep" />
         <Light ref={afternoon} wall="bg-leaf" table="bg-leaf-deep" />
@@ -299,7 +299,7 @@ function Stage() {
                 name={s.key}
                 sizes={`${Math.round(s.width)}vw`}
                 className={cn(
-                  'relative',
+                  'relative food-lift',
                   s.key === 'burger' && 'mb-[calc(1.3*var(--u))]',
                 )}
               />

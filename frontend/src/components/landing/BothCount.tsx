@@ -32,7 +32,7 @@ export function BothCount() {
   return (
     <section
       aria-labelledby="pair-heading"
-      className="relative z-10 bg-leaf text-ink [--u:min(1vw,1.2rem)]"
+      className="relative z-10 bg-leaf text-ink [--u:min(1vw,max(0.55rem,calc((100svh-var(--shell-header-h))/70)),0.95rem)]"
     >
       <div className="relative mx-auto h-[56rem] max-w-[30rem] md:h-[calc(68*var(--u))] md:max-w-[calc(100*var(--u))]">
         <h2 id="pair-heading" className="display leading-[0.9]">
@@ -48,7 +48,7 @@ export function BothCount() {
           name="avocado"
           shadow={0.55}
           sizes="(min-width: 48rem) 42vw, 70vw"
-          className="absolute right-[-2%] bottom-[calc(100%-31.5rem)] w-[min(69vw,20rem)] md:right-auto md:bottom-[calc(100%-40.4*var(--u))] md:left-[calc(57*var(--u))] md:w-[calc(41.6*var(--u))]"
+          className="food-lift absolute right-[-2%] bottom-[calc(100%-31.5rem)] w-[min(69vw,20rem)] md:right-auto md:bottom-[calc(100%-40.4*var(--u))] md:left-[calc(57*var(--u))] md:w-[calc(41.6*var(--u))]"
         />
         <Facts
           food="avocado"
@@ -59,7 +59,7 @@ export function BothCount() {
           name="croissant"
           shadow={0.6}
           sizes="(min-width: 48rem) 54vw, 100vw"
-          className="absolute bottom-[4.5rem] left-[-6%] w-[min(100vw,30rem)] md:bottom-[calc(-9*var(--u))] md:left-[calc(-12*var(--u))] md:w-[calc(54*var(--u))]"
+          className="food-lift absolute bottom-[4.5rem] left-[-6%] w-[min(100vw,30rem)] md:bottom-[calc(-9*var(--u))] md:left-[calc(-12*var(--u))] md:w-[calc(54*var(--u))]"
         />
         <Facts
           food="croissant"
@@ -73,7 +73,7 @@ export function BothCount() {
           <span className="block">13 g fat, 6.8 g sugar</span>
         </p>
 
-        <p className="absolute top-[calc(62.3*var(--u))] right-[calc(6.1*var(--u))] text-[calc(1.5*var(--u))] font-medium max-lg:hidden">
+        <p className="absolute top-[calc(62.3*var(--u))] right-[calc(6.1*var(--u))] text-[max(1rem,calc(1.5*var(--u)))] font-medium max-lg:hidden">
           The avocado has more fat, the croissant more sugar. Kalora writes down
           both.
         </p>

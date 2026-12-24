@@ -33,9 +33,11 @@ type Stage = {
 }
 
 const visible = new Set<Stage>()
+const tasks = new Set<(dt: number) => void>()
 let frame = 0
+let before = 0
 
-function tick() {
+function tick(now: number) {
   const vw = document.documentElement.clientWidth
   const vh = window.innerHeight
   // Read every position first, then write.
@@ -50,7 +52,21 @@ function tick() {
     const p = clamp01(-rect.top / Math.max(1, rect.height - vh))
     stage.render({ p, top: rect.top, vw, vh })
   }
-  frame = visible.size > 0 ? requestAnimationFrame(tick) : 0
+  // Seconds since the last frame, short enough that a pause is not a jump.
+  const dt = Math.min(0.05, before ? (now - before) / 1000 : 0)
+  for (const task of tasks) task(dt)
+  const running = visible.size > 0 || tasks.size > 0
+  before = running ? now : 0
+  frame = running ? requestAnimationFrame(tick) : 0
+}
+
+/** Calls `task` on every frame of the shared loop until the returned function is called. */
+export function everyFrame(task: (dt: number) => void) {
+  tasks.add(task)
+  frame ||= requestAnimationFrame(tick)
+  return () => {
+    tasks.delete(task)
+  }
 }
 
 /** Calls `render` while `el` is on screen and has moved. Returns a cleanup. */

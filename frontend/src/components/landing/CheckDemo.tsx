@@ -40,18 +40,18 @@ export function CheckDemo() {
   return (
     <section
       aria-labelledby="check-heading"
-      className="relative overflow-x-clip bg-paper pt-14 pb-20 text-ink [--u:min(1vw,1.1rem)] md:pt-[calc(6*var(--u))] md:pb-[calc(8.5*var(--u))]"
+      className="relative overflow-x-clip bg-paper pt-14 pb-20 text-ink [--u:min(1vw,max(0.55rem,calc((100svh-var(--shell-header-h)-17rem)/50)),0.875rem)] md:pt-[calc(6*var(--u))] md:pb-[calc(8*var(--u))]"
     >
       <h2
         id="check-heading"
         data-reveal=""
-        className="display container-page md:max-w-[max(85rem,calc(94.4*var(--u)))] text-[min(24vw,7rem)] leading-[0.92] md:text-center md:text-[calc(12.7*var(--u))] md:leading-none md:whitespace-nowrap"
+        className="display container-page text-[min(24vw,7rem)] leading-[0.92] md:text-center md:text-[calc(12.7*var(--u))] md:leading-none md:whitespace-nowrap"
       >
         Should I <br className="md:hidden" />
         eat this?
       </h2>
 
-      <div className="container-page relative lg:max-w-[max(85rem,calc(94.4*var(--u)))] mt-2 grid grid-cols-[auto_1fr] items-end md:mt-[calc(0.5*var(--u))] lg:grid-cols-[minmax(0,1fr)_calc(59.7*var(--u))_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="container-page relative mt-2 grid grid-cols-[auto_1fr] items-end md:mt-[calc(0.5*var(--u))] lg:grid-cols-[minmax(0,1fr)_calc(59.7*var(--u))_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <p className="col-span-2 max-w-[30ch] text-lg leading-[1.45] md:mx-auto md:text-center lg:col-span-1 lg:mx-0 lg:w-[19rem] lg:max-w-none lg:self-start lg:pt-[calc(1.8*var(--u))] lg:text-left lg:text-xl">
           Check a food before you eat it. Kalora shows what it adds and leaves
           the decision to you.
@@ -78,6 +78,7 @@ export function CheckDemo() {
               >
                 <Cutout
                   name={c.key}
+                  className="pointer-events-auto food-lift"
                   shadow={0.75}
                   sizes="(min-width: 64rem) 34vw, 60vw"
                 />
@@ -138,7 +139,7 @@ export function CheckDemo() {
               <label
                 key={c.key}
                 className={cn(
-                  'flex h-13 cursor-pointer items-center gap-2 pr-2.5 pl-2 font-medium transition-colors duration-150 ease-soft select-none hover:bg-paper-deep has-checked:bg-leaf has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring md:h-16 md:gap-3 md:pr-5 md:pl-3.5 md:text-[1.0625rem]',
+                  'group/pick flex h-13 cursor-pointer items-center gap-2 pr-2.5 pl-2 font-medium transition-[background-color,scale] duration-150 ease-soft select-none hover:bg-paper-deep active:scale-[0.97] has-checked:bg-leaf has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring md:h-16 md:gap-3 md:pr-5 md:pl-3.5 md:text-[1.0625rem]',
                 )}
               >
                 <input
@@ -158,7 +159,7 @@ export function CheckDemo() {
                   width={cutouts[c.key].width}
                   height={cutouts[c.key].height}
                   loading="lazy"
-                  className="h-8 w-auto md:h-11"
+                  className="h-8 w-auto transition-transform duration-500 ease-spring group-hover/pick:-translate-y-1.5 group-hover/pick:-rotate-6 md:h-11"
                 />
                 {usual(c.key).name}
               </label>

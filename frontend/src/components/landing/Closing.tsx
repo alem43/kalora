@@ -3,6 +3,7 @@ import logoImage from '../../images/logo_image.webp'
 import logoText from '../../images/logo_text.webp'
 import { Actions } from './Actions'
 import { LandingPhoto } from './LandingPhoto'
+import { SugarFall } from './SugarFall'
 import { croissant } from './photos'
 
 /** The day starts over: the next morning, under falling sugar. */
@@ -21,11 +22,12 @@ export function Closing() {
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(180deg,rgb(10_7_6/0.78)_0%,rgb(10_7_6/0.55)_40%,rgb(10_7_6/0.05)_58%,rgb(10_7_6/0.85)_100%)] md:bg-[linear-gradient(90deg,rgb(10_7_6/0.7)_0%,rgb(10_7_6/0.35)_45%,rgb(10_7_6/0)_70%)]"
       />
-      <div className="container-page relative flex min-h-[48rem] flex-col pt-14 pb-7 md:min-h-[min(54rem,max(42rem,60vw))] md:justify-between md:pt-[min(9vw,8.25rem)] md:pb-20">
+      <SugarFall className="pointer-events-none absolute inset-y-0 right-0 h-full w-full md:w-[70%]" />
+      <div className="container-page relative flex min-h-[48rem] flex-col pt-14 pb-7 md:min-h-[clamp(36rem,calc(100svh-var(--shell-header-h)),50rem)] md:justify-between md:pt-[min(7vw,6rem)] md:pb-16">
         <h2
           id="closing-heading"
           data-reveal=""
-          className="display text-[min(20vw,5.5rem)] leading-[0.96] md:text-[clamp(6rem,10.5vw,9.75rem)]"
+          className="display text-[min(20vw,5.5rem)] leading-[0.96] md:text-[clamp(5rem,min(9vw,15svh),8.25rem)]"
         >
           Then it’s
           <br />

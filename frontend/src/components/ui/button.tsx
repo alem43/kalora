@@ -6,19 +6,19 @@ import { cn } from "@/lib/utils"
 import { RingLoader } from "@/components/ui/ring-loader"
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-none border border-transparent text-base font-medium whitespace-nowrap transition-[background-color,border-color,color,scale,text-decoration-thickness] duration-150 ease-soft select-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button sweep relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-none border border-transparent text-base font-medium whitespace-nowrap select-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
         default:
-          "border-ink bg-primary text-primary-foreground hover:border-ink-hover hover:bg-ink-hover",
+          "border-ink bg-primary text-primary-foreground before:bg-leaf hover:text-ink active:text-ink",
         outline:
-          "border-ink bg-transparent text-ink hover:bg-ink hover:text-paper aria-expanded:bg-ink aria-expanded:text-paper",
-        secondary: "border-ink bg-leaf text-ink hover:bg-ink hover:text-paper",
-        ghost: "text-ink hover:bg-tint aria-expanded:bg-tint",
+          "border-ink bg-transparent text-ink before:bg-ink hover:text-paper active:text-paper aria-expanded:bg-ink aria-expanded:text-paper",
+        secondary: "border-ink bg-leaf text-ink before:bg-ink hover:text-paper active:text-paper",
+        ghost: "text-ink before:bg-tint aria-expanded:bg-tint",
         destructive:
-          "border-danger bg-transparent text-danger hover:bg-danger hover:text-paper focus-visible:outline-danger",
-        link: "text-ink underline decoration-1 underline-offset-4 hover:decoration-2",
+          "border-danger bg-transparent text-danger before:bg-danger hover:text-paper active:text-paper focus-visible:outline-danger",
+        link: "text-ink before:hidden underline decoration-1 underline-offset-4 hover:decoration-2",
       },
       size: {
         default:

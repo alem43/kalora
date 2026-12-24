@@ -6,7 +6,7 @@ import { LandingPhoto } from './LandingPhoto'
 import { burger } from './photos'
 
 const heroHeight =
-  'min-h-[max(40rem,calc(100svh-var(--shell-header-h)))] md:min-h-[max(42rem,calc(100svh-var(--shell-header-h)))]'
+  'min-h-[max(40rem,calc(100svh-var(--shell-header-h)))] md:min-h-[max(42rem,calc(100svh-var(--shell-header-h)))] lg:min-h-[max(35rem,calc(100svh-var(--shell-header-h)))]'
 
 /**
  * The hero holds for 40svh of extra scroll. Over it the burger comes slightly
@@ -24,7 +24,7 @@ export function Hero() {
     if (!el) return
     const write = (p: number, line: number) => {
       if (!photo.current || !headline.current || !log.current) return
-      photo.current.style.transform = `scale(${1 + p * 0.07})`
+      photo.current.style.transform = `scale(${1 + p * 0.04})`
       headline.current.style.transform = `translate3d(0, ${p * -1.25}rem, 0)`
       log.current.style.opacity = String(line)
       log.current.style.transform = `translate3d(0, ${(1 - line) * 0.75}rem, 0)`
@@ -53,10 +53,11 @@ export function Hero() {
           heroHeight,
         )}
       >
-        {/* Scales from the foot of the burger, so it grows towards the reader. */}
+        {/* Scales from the foot of the burger, so it grows towards the reader. In a
+            short window the photo is smaller, so the burger stays clear of the headline. */}
         <div
           ref={photo}
-          className="absolute inset-0 origin-[50%_72%] lg:origin-[72%_92%]"
+          className="absolute inset-0 origin-[50%_72%] lg:origin-[72%_92%] [&>*]:origin-[50%_72%] [&>*]:animate-settle"
         >
           <LandingPhoto
             photo={burger}
@@ -64,7 +65,7 @@ export function Hero() {
             decorative
             sizes="(min-width: 64rem) 62vw, 100vw"
             mobileSizes="100vw"
-            className="absolute inset-0 size-full object-cover object-[50%_58%] lg:inset-auto lg:right-[-4%] lg:bottom-[-4%] lg:h-auto lg:w-[62%] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(90deg,transparent,#000_30%),linear-gradient(180deg,transparent,#000_25%)]"
+            className="absolute inset-0 size-full object-cover object-[50%_58%] lg:inset-auto lg:right-[-4%] lg:bottom-[-4%] lg:h-auto lg:w-[min(62%,calc(max(35rem,100svh-var(--shell-header-h))*1.084))] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(90deg,transparent,#000_30%),linear-gradient(180deg,transparent,#000_25%)]"
           />
         </div>
         <div
@@ -83,13 +84,13 @@ export function Hero() {
             <h1
               ref={headline}
               id="hero-heading"
-              className="display [text-shadow:0_1px_24px_rgb(0_0_0/0.35)] max-w-[16ch] text-[min(13vw,clamp(2.925rem,0.81rem+5.94vw,7.425rem))] leading-none md:max-w-none"
+              className="display [text-shadow:0_1px_24px_rgb(0_0_0/0.35)] max-w-[16ch] text-[min(13vw,clamp(2.925rem,0.81rem+5.94vw,7.425rem))] leading-none lg:text-[min(clamp(2.925rem,0.81rem+5.94vw,7.425rem),max(4.75rem,13.2svh))] md:max-w-none"
             >
-              <span className="block animate-page-in">Enjoy your food.</span>
-              <span className="block animate-page-in text-paper/60 [animation-delay:90ms]">
+              <span className="block animate-line-in">Enjoy your food.</span>
+              <span className="block animate-line-in text-paper/60 [animation-delay:120ms]">
                 Understand it.
               </span>
-              <span className="block animate-page-in text-leaf [animation-delay:180ms]">
+              <span className="block animate-line-in text-leaf [animation-delay:240ms]">
                 Make it fit{' '}
                 <span className="whitespace-nowrap">your goals.</span>
               </span>
@@ -103,7 +104,7 @@ export function Hero() {
           </div>
 
           <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <div className="animate-page-in [animation-delay:260ms]">
+            <div className="animate-line-in [animation-delay:380ms]">
               <p className="max-w-[21.25rem] text-[1.125rem] [text-shadow:0_1px_16px_rgb(0_0_0/0.45)] leading-[1.45] text-paper/90 md:max-w-[25.5rem] md:text-[1.25rem]">
                 Kalora logs what you eat with its time, grams and calories, so
                 the food you love fits the goals you set.

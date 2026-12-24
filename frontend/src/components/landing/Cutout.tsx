@@ -45,6 +45,7 @@ export function Cutout({
           height={c.shadowHeight}
           loading={loading}
           decoding="async"
+          data-shadow=""
           className="pointer-events-none absolute h-auto max-w-none"
           style={{
             opacity: shadow,
@@ -53,7 +54,7 @@ export function Cutout({
             bottom: pct(-SHADOW_BELOW, c.height),
           }}
         />
-        <picture>
+        <picture data-food="" className="block size-full">
           <source
             type="image/avif"
             srcSet={set(name, c.widths, 'avif')}

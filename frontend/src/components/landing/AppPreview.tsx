@@ -108,6 +108,8 @@ export function AppPreview() {
         {/* A picture of the app: nothing in it can be pressed or focused. */}
         <div
           role="img"
+          data-reveal=""
+          data-reveal-parts=""
           aria-label={`Kalora's dashboard with the example day: ${DAY_LEFT} kcal left of ${formatNumber(DAY_GOAL)}, five foods with their times and calories, and a note for each meal. Beside it, the insights page on a phone.`}
           className="relative mt-10 md:mt-12"
         >

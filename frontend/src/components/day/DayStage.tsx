@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { formatGrams, formatNumber } from '#/lib/nutrients'
 import type { ReportedSum } from '#/lib/nutrients'
 import { cn } from '@/lib/utils'
@@ -74,9 +74,11 @@ export function DayStage({
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 @3xl:hidden">{actions}</div>
         <ol className="mt-7 flex flex-wrap items-end gap-x-5 gap-y-3.5 @3xl:mt-10 @3xl:gap-x-11 @3xl:gap-y-5">
-          {words.map((word) => (
+          {words.map((word, i) => (
             <li
               key={word.id}
+              data-part=""
+              style={{ '--i': i } as CSSProperties}
               className="flex flex-col [--k:2.4] @3xl:[--k:3.05] @6xl:[--k:3.7]"
             >
               <span className="pl-px text-sm leading-tight whitespace-nowrap tabular-nums @3xl:text-[0.9375rem]">

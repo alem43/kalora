@@ -50,7 +50,7 @@ export function Hero() {
       >
         <div
           ref={photo}
-          className="absolute inset-0 origin-[50%_72%] lg:origin-[72%_92%] [&>*]:origin-[50%_72%] [&>*]:animate-settle"
+          className="absolute inset-0 origin-[50%_72%] lg:origin-[72%_92%] *:origin-[50%_72%] *:animate-settle"
         >
           <LandingPhoto
             photo={burger}
@@ -58,12 +58,12 @@ export function Hero() {
             decorative
             sizes="(min-width: 64rem) 62vw, 100vw"
             mobileSizes="100vw"
-            className="absolute inset-0 size-full object-cover object-[50%_58%] lg:inset-auto lg:right-[-4%] lg:bottom-[-4%] lg:h-auto lg:w-[min(62%,calc(max(35rem,100svh-var(--shell-header-h))*1.084))] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(90deg,transparent,#000_30%),linear-gradient(180deg,transparent,#000_25%)]"
+            className="absolute inset-0 size-full object-cover object-[50%_58%] lg:inset-auto lg:right-[-4%] lg:bottom-[-4%] lg:h-auto lg:w-[min(62%,calc(max(35rem,100svh-var(--shell-header-h))*1.084))] lg:mask-intersect lg:mask-[linear-gradient(90deg,transparent,#000_30%),linear-gradient(180deg,transparent,#000_25%)]"
           />
         </div>
         <div
           aria-hidden="true"
-          className="absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgb(10_7_6/0.7)_0%,rgb(10_7_6/0.15)_34%,rgb(10_7_6/0)_52%,rgb(10_7_6/0.8)_100%)] lg:bg-[linear-gradient(180deg,rgb(10_7_6/0.45)_0%,rgb(10_7_6/0)_36%,rgb(10_7_6/0)_64%,rgb(10_7_6/0.55)_100%)]"
+          className="absolute inset-0 z-1 bg-[linear-gradient(180deg,rgb(10_7_6/0.7)_0%,rgb(10_7_6/0.15)_34%,rgb(10_7_6/0)_52%,rgb(10_7_6/0.8)_100%)] lg:bg-[linear-gradient(180deg,rgb(10_7_6/0.45)_0%,rgb(10_7_6/0)_36%,rgb(10_7_6/0)_64%,rgb(10_7_6/0.55)_100%)]"
         />
 
         <div
@@ -97,7 +97,7 @@ export function Hero() {
 
           <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="animate-line-in [animation-delay:380ms]">
-              <p className="max-w-[21.25rem] text-[1.125rem] [text-shadow:0_1px_16px_rgb(0_0_0/0.45)] leading-[1.45] text-paper/90 md:max-w-[25.5rem] md:text-[1.25rem]">
+              <p className="max-w-85 text-[1.125rem] [text-shadow:0_1px_16px_rgb(0_0_0/0.45)] leading-[1.45] text-paper/90 md:max-w-102 md:text-[1.25rem]">
                 Kalora logs what you eat with its time, grams and calories, so
                 the food you love fits the goals you set.
               </p>

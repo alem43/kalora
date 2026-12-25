@@ -472,7 +472,7 @@ function DashboardSkeleton() {
   const block = 'bg-ink/10 motion-safe:animate-pulse'
   return (
     <div aria-busy="true" aria-live="polite" className={LIGHTS.morning.wall}>
-      <div className="container-page relative min-h-[36rem] pt-8">
+      <div className="container-page relative min-h-144 pt-8">
         <p className="sr-only">Loading today's log…</p>
         <div aria-hidden="true">
           <div className={cn(block, 'h-7 w-52')} />
@@ -509,7 +509,7 @@ function LoadError({
       aria-labelledby="load-error-heading"
       className={LIGHTS.morning.wall}
     >
-      <div className="container-page min-h-[36rem] animate-page-in pt-16 pb-20 md:pt-24">
+      <div className="container-page min-h-144 animate-page-in pt-16 pb-20 md:pt-24">
         <h1 id="load-error-heading" className="type-display max-w-[14ch]">
           {signedOut ? "You're signed out" : "Couldn't load today's log"}
         </h1>

@@ -72,7 +72,7 @@ function RouteComponent() {
 
       <Section id="eligibility">
         <p>
-          You must be at least 13 years old to create an account. By
+          You must be at least 16 years old to create an account. By
           registering, you confirm that you meet this minimum age requirement
           and that the information you provide is accurate.
         </p>

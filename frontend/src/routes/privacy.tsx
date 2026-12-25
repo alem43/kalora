@@ -15,13 +15,14 @@ export const Route = createFileRoute('/privacy')({
   component: RouteComponent,
 })
 
-const LAST_UPDATED = 'December 2, 2026'
+const LAST_UPDATED = 'December 25, 2026'
 
 const SECTIONS = [
   { id: 'who-we-are', title: 'Who We Are' },
   { id: 'data-we-collect', title: 'Information We Collect' },
+  { id: 'health-data', title: 'Body Details and Meal Logs (Health Data)' },
   { id: 'how-we-use', title: 'How We Use Your Information' },
-  { id: 'legal-basis', title: 'Legal Basis for Processing (EEA/UK Users)' },
+  { id: 'legal-basis', title: 'Legal Basis for Processing' },
   {
     id: 'third-party-food-search',
     title: 'Food Search (USDA FoodData Central)',
@@ -96,6 +97,13 @@ function RouteComponent() {
             A session identifier stored in a secure, HTTP-only cookie, used to
             keep you signed in.
           </li>
+          <li>
+            Your IP address. Our server uses it, and for sign-in and password
+            reset requests also your email address, as keys in short-lived,
+            in-memory counters that block repeated failed attempts. Our hosting
+            providers also record IP addresses and browser details in their
+            request logs.
+          </li>
         </ul>
         <p className="pt-2 font-semibold text-ink">
           Data received from third parties:
@@ -119,6 +127,23 @@ function RouteComponent() {
         </ul>
       </Section>
 
+      <Section id="health-data">
+        <p>
+          Your gender, age, height, weight, goal weight, activity level, goal
+          and the meals you log can reveal information about your health. We
+          treat them as health data. We process them only with your explicit
+          consent, which we ask for in a separate checkbox when you create your
+          account, and only to calculate your calorie target, show your food log
+          and generate the insights described below.
+        </p>
+        <p>
+          You can withdraw this consent at any time by deleting your account
+          from your dashboard. Kalora cannot work without these details, so
+          withdrawing consent means closing your account. Withdrawal does not
+          affect processing that happened before it.
+        </p>
+      </Section>
+
       <Section id="how-we-use">
         <ul>
           <li>To create and maintain your account and authenticate you;</li>
@@ -140,12 +165,27 @@ function RouteComponent() {
 
       <Section id="legal-basis">
         <p>
-          Where the GDPR applies, we process your data on the following legal
-          bases: performance of a contract (to provide the Service you sign up
-          for), and your consent where you choose to sign in via Google. You may
-          withdraw consent for Google sign-in at any time by deleting your
-          account.
+          We process your data under the EU General Data Protection Regulation
+          (GDPR) where it applies, and under Bosnia and Herzegovina's Law on
+          Personal Data Protection, on these legal bases:
         </p>
+        <ul>
+          <li>
+            Your account, sign-in (including Google sign-in) and food-log
+            entries: performance of a contract, to provide the Service you sign
+            up for (GDPR Art. 6(1)(b)).
+          </li>
+          <li>
+            Body details and meal logs: your explicit consent (GDPR Art. 6(1)(a)
+            and 9(2)(a); Art. 11(2)(a) of Bosnia and Herzegovina's Law on
+            Personal Data Protection).
+          </li>
+          <li>
+            IP addresses and the counters that block repeated attempts: our
+            legitimate interest in keeping the Service and your account secure
+            (GDPR Art. 6(1)(f)).
+          </li>
+        </ul>
       </Section>
 
       <Section id="third-party-food-search">
@@ -167,16 +207,28 @@ function RouteComponent() {
         </p>
         <ul>
           <li>
-            Our hosting providers, to run the application and store data in our
-            database;
+            Vercel, which hosts the website (servers in Frankfurt, Germany) and
+            keeps request logs;
+          </li>
+          <li>Render, which hosts our API server and keeps request logs;</li>
+          <li>
+            Turso, which hosts our database (see{' '}
+            <a href="https://turso.tech/privacy-policy">
+              Turso's privacy policy
+            </a>{' '}
+            for where its servers are);
           </li>
           <li>
             Google, if you use Google Sign-In, subject to Google's own privacy
-            policy;
+            policy. Google's sign-in button is loaded from Google's servers only
+            after you click "Continue with Google". From then on, Google
+            receives your IP address and browser details and its script may set
+            its own cookie (g_state) on this site;
           </li>
           <li>
             Resend, our email provider, which receives your email address and
-            username only when you ask for a password reset link;
+            username only when you ask for a password reset link. Resend stores
+            data in the United States and keeps email logs for 30 days;
           </li>
           <li>
             The U.S. Department of Agriculture's FoodData Central service, for
@@ -188,11 +240,15 @@ function RouteComponent() {
 
       <Section id="international-transfers">
         <p>
-          Because our infrastructure providers may operate servers in different
-          countries, your data may be processed outside your country of
-          residence, including outside the European Economic Area. Where this
-          occurs, we rely on the safeguards our infrastructure providers make
-          available for international data transfers.
+          Kalora is run from Bosnia and Herzegovina, and several of the
+          providers above are based in the United States. Your data may
+          therefore be processed outside your country of residence, including
+          outside the European Economic Area. Where data goes to the United
+          States: Vercel, Render and Resend are certified under the EU-US Data
+          Privacy Framework, and Render and Resend also include the European
+          Commission's standard contractual clauses in their data processing
+          terms. Google and Turso describe their safeguards in their own privacy
+          policies.
         </p>
       </Section>
 
@@ -202,9 +258,28 @@ function RouteComponent() {
           remains active. We do not currently have an automated retention or
           deletion schedule. You can delete your account at any time from your
           dashboard; this immediately and permanently removes your profile, food
-          logs, and sessions from our database. Backups, if any, are overwritten
-          in the normal course of operation.
+          logs, and sessions from our database.
         </p>
+        <ul>
+          <li>
+            Sign-in sessions stop working after 7 days. The stored record is
+            removed when it is next used, when you sign in again, or when you
+            delete your account.
+          </li>
+          <li>Password reset links expire after 30 minutes.</li>
+          <li>
+            The counters that block repeated attempts are kept only in our
+            server's memory, for at most 60 minutes.
+          </li>
+          <li>
+            Hosting providers' request logs: as long as the privacy notices of{' '}
+            <a href="https://vercel.com/legal/privacy-notice">Vercel</a> and{' '}
+            <a href="https://render.com/privacy">Render</a> describe.
+          </li>
+          <li>
+            Backups, if any, are overwritten in the normal course of operation.
+          </li>
+        </ul>
       </Section>
 
       <Section id="security">
@@ -227,12 +302,18 @@ function RouteComponent() {
           <a href="mailto:begunicalem6@gmail.com">begunicalem6@gmail.com</a>. We
           respond to requests within 30 days.
         </p>
+        <p>
+          You also have the right to lodge a complaint with a data protection
+          authority: in Bosnia and Herzegovina, the Personal Data Protection
+          Agency; in the EU, the authority in the country where you live or
+          work.
+        </p>
       </Section>
 
       <Section id="children">
         <p>
-          The Service requires users to be at least 13 years old and is not
-          directed at children under that age. If you believe a child under 13
+          The Service requires users to be at least 16 years old and is not
+          directed at children under that age. If you believe a child under 16
           has provided us with personal data, contact us and we will delete it.
         </p>
       </Section>
@@ -240,8 +321,13 @@ function RouteComponent() {
       <Section id="cookies">
         <p>
           We use one strictly necessary cookie (the session cookie) to keep you
-          signed in. We do not use cookies for advertising, analytics, or
-          cross-site tracking.
+          signed in. The app also stores one technical flag in your browser's
+          session storage so it can reload once if an update interrupts loading
+          a page; it is deleted when you close the tab. We do not use cookies
+          for advertising, analytics, or cross-site tracking. If you click
+          "Continue with Google", Google's sign-in script may set a cookie named
+          g_state, under Google's own policy; nothing from Google loads before
+          that click.
         </p>
       </Section>
 

@@ -122,6 +122,8 @@ export type MeResponse = {
   userName: string
   calorieGoal: number
   createdAt: number
+  healthConsentAt: number | null
+  needsOnboarding: boolean
 }
 
 export const api = {
@@ -158,6 +160,11 @@ export const api = {
         body: JSON.stringify(data),
       }),
     exportData: () => request<unknown>('/auth/export'),
+    giveHealthConsent: () =>
+      request<{ healthConsentAt: number }>('/auth/health-consent', {
+        method: 'POST',
+        body: JSON.stringify({ healthConsent: true }),
+      }),
     deleteAccount: () => request<unknown>('/auth/me', { method: 'DELETE' }),
     completeOnboarding: (data: unknown) =>
       request<unknown>('/auth/onboarding', {

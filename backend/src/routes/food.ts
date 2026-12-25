@@ -3,6 +3,7 @@ import {db} from "../db/index.js";
 import {foodLogs} from "../db/schema.js";
 import {eq, and, gte, lt, asc} from "drizzle-orm";
 import {authMiddleware} from "../middleware/requireAuth.js";
+import {requireHealthConsent} from "../middleware/requireHealthConsent.js";
 import {createFoodLogSchema} from "../utils/food-validation.js";
 import {AppError} from "../middleware/errorHandler.js";
 import type {Variables} from "../types/hono.js";
@@ -26,6 +27,7 @@ const food = new Hono<{
 }>();
 
 food.use("*", authMiddleware);
+food.use("*", requireHealthConsent);
 
 function validTimeZone(tz: string | undefined) {
   if (!tz || tz.length > 64) return "UTC";

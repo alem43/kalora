@@ -80,16 +80,18 @@ app.onError((err, c) => {
   });
 });
 
-ensureSchema().catch((err) => console.error("Schema check failed:", err));
-
-serve(
-  {
-    fetch: app.fetch,
-    port: API_PORT,
-  },
-  (info) => {
-    console.log(`Server is running on http://localhost:${info.port}`);
-  },
-);
+ensureSchema()
+  .catch((err) => console.error("Schema check failed:", err))
+  .finally(() => {
+    serve(
+      {
+        fetch: app.fetch,
+        port: API_PORT,
+      },
+      (info) => {
+        console.log(`Server is running on http://localhost:${info.port}`);
+      },
+    );
+  });
 
 export default app;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import AccountData from '#/components/AccountData'
+import { HealthConsentPrompt } from '#/components/HealthConsentPrompt'
 import Navbar from '#/components/Navbar'
 import { DayStage } from '#/components/day/DayStage'
 import type { DayTotals } from '#/components/day/DayStage'
@@ -144,6 +145,14 @@ function useFreshIds(entries: Array<FoodEntry> | undefined) {
 }
 
 function RouteComponent() {
+  const me = useRequireAuth()
+  if (me.data && !me.data.healthConsentAt) {
+    return <HealthConsentPrompt needsOnboarding={me.data.needsOnboarding} />
+  }
+  return <Dashboard />
+}
+
+function Dashboard() {
   const now = useNow()
   const foods = useFoodList()
   const me = useRequireAuth()

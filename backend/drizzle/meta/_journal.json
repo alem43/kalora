@@ -71,6 +71,13 @@
       "when": 1796929052616,
       "tag": "0009_wealthy_dormammu",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798214505063,
+      "tag": "0010_nosy_legion",
+      "breakpoints": true
     }
   ]
 }

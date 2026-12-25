@@ -137,6 +137,13 @@ function RouteComponent() {
           and generate the insights described below.
         </p>
         <p>
+          We record the date and time you give this consent, and it is included
+          when you download your data. If your account was created before we
+          asked for it, Kalora asks you once, the next time you open your log,
+          and does not show or use your body details or meal logs until you
+          agree.
+        </p>
+        <p>
           You can withdraw this consent at any time by deleting your account
           from your dashboard. Kalora cannot work without these details, so
           withdrawing consent means closing your account. Withdrawal does not

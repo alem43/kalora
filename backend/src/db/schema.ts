@@ -41,6 +41,7 @@ export const users = sqliteTable("users", {
   onboardingCompleted: integer("onboarding_completed", {mode: "boolean"})
     .notNull()
     .default(false),
+  healthConsentAt: integer("health_consent_at"),
   createdAt: integer("created_at").notNull(),
 });
 

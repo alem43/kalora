@@ -24,7 +24,7 @@ import {sendEmail, passwordResetEmail} from "../utils/email.js";
 import {authMiddleware} from "../middleware/requireAuth.js";
 import {AppError} from "../middleware/errorHandler.js";
 import {OAuth2Client} from "google-auth-library";
-import {onboardingSchema} from "../utils/auth-validation.js";
+import {healthConsentSchema, onboardingSchema} from "../utils/auth-validation.js";
 import {calculateCalorieGoal} from "../utils/calorie-calculator.js";
 import {RateLimiter, clientIp} from "../middleware/rateLimit.js";
 
@@ -92,6 +92,7 @@ authRoute.post("/register", async (c) => {
     goal: data.goal,
     calorieGoal,
     onboardingCompleted: true,
+    healthConsentAt: Date.now(),
     createdAt: Date.now(),
   };
 
@@ -159,6 +160,8 @@ authRoute.get("/me", authMiddleware, async (c) => {
       userName: users.userName,
       calorieGoal: users.calorieGoal,
       createdAt: users.createdAt,
+      healthConsentAt: users.healthConsentAt,
+      onboardingCompleted: users.onboardingCompleted,
     })
     .from(users)
     .where(eq(users.id, userId))
@@ -168,7 +171,8 @@ authRoute.get("/me", authMiddleware, async (c) => {
     throw new AppError(404, "User not found", "USER_NOT_FOUND");
   }
 
-  return c.json(user);
+  const {onboardingCompleted, ...rest} = user;
+  return c.json({...rest, needsOnboarding: !onboardingCompleted});
 });
 
 authRoute.post("/google", async (c) => {
@@ -239,6 +243,7 @@ authRoute.post("/google", async (c) => {
       goal: "maintain",
       calorieGoal,
       onboardingCompleted: false,
+      healthConsentAt: null,
       createdAt: Date.now(),
     };
 
@@ -364,10 +369,19 @@ authRoute.patch("/onboarding", authMiddleware, async (c) => {
       goal: data.goal,
       calorieGoal,
       onboardingCompleted: true,
+      healthConsentAt: Date.now(),
     })
     .where(eq(users.id, userId));
 
   return c.json({id: user.id, email: user.email, userName: user.userName});
+});
+
+authRoute.post("/health-consent", authMiddleware, async (c) => {
+  const userId = c.get("userId");
+  healthConsentSchema.parse(await c.req.json());
+  const healthConsentAt = Date.now();
+  await db.update(users).set({healthConsentAt}).where(eq(users.id, userId));
+  return c.json({healthConsentAt});
 });
 
 authRoute.get("/export", authMiddleware, async (c) => {
@@ -386,6 +400,7 @@ authRoute.get("/export", authMiddleware, async (c) => {
       activityLevel: users.activityLevel,
       goal: users.goal,
       calorieGoal: users.calorieGoal,
+      healthConsentAt: users.healthConsentAt,
       createdAt: users.createdAt,
     })
     .from(users)

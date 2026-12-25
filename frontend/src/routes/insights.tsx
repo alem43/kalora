@@ -7,6 +7,7 @@ import Navbar from '#/components/Navbar'
 import { Cutout } from '#/components/landing/Cutout'
 import type { CutoutName } from '#/components/landing/cutouts'
 import { useRequireAuth } from '#/hooks/useAuth'
+import { HealthConsentPrompt } from '#/components/HealthConsentPrompt'
 import { SlowServerNotice } from '#/components/SlowServerNotice'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -61,6 +62,14 @@ function summarize(detected: number, total: number) {
 }
 
 function RouteComponent() {
+  const me = useRequireAuth()
+  if (me.data && !me.data.healthConsentAt) {
+    return <HealthConsentPrompt needsOnboarding={me.data.needsOnboarding} />
+  }
+  return <Insights />
+}
+
+function Insights() {
   const auth = useRequireAuth()
   const signedOut = auth.error instanceof ApiError && auth.error.status === 401
   const insights = useQuery({

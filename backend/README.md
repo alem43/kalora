@@ -76,3 +76,7 @@ node scripts/check-migration.mjs --from-env    # read-only copy of production
 Then apply with `pnpm drizzle-kit migrate`, or for migration 0008 on a
 database without a `__drizzle_migrations` table,
 `node scripts/apply-migration-0008.mjs --confirm`. Take a backup first.
+
+Migration 0010 (`users.health_consent_at`) is also applied by `ensureSchema()`
+when the server starts, so it needs no manual step; don't run it by hand on a
+database where the column already exists.

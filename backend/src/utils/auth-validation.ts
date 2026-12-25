@@ -54,6 +54,8 @@ export const onboardingSchema = z.object({
   healthConsent: z.literal(true),
 });
 
+export const healthConsentSchema = z.object({healthConsent: z.literal(true)});
+
 export type OnboardingSchema = z.infer<typeof onboardingSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

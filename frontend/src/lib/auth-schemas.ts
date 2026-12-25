@@ -58,7 +58,7 @@ export const step2Schema = z.object({
   }),
   age: z
     .number({ error: 'Enter your age' })
-    .min(13, 'Must be at least 13')
+    .min(16, 'You must be at least 16 to use Kalora')
     .max(120, 'Age must be 120 or less'),
   height: z
     .number({ error: 'Enter your height in cm' })
@@ -81,6 +81,10 @@ export const step2Schema = z.object({
     'very_active',
   ]),
   goal: z.enum(['lose_weight', 'maintain', 'gain_weight', 'build_muscle']),
+  healthConsent: z.boolean().refine((v) => v, {
+    message:
+      'Kalora needs this consent to calculate your target and keep your food log',
+  }),
 })
 
 export type Step1Values = z.infer<typeof step1Schema>

@@ -91,7 +91,11 @@ function RouteComponent() {
   })
   const step2Form = useForm<Step2Values>({
     resolver: zodResolver(step2Schema),
-    defaultValues: { activityLevel: 'moderate', goal: 'maintain' },
+    defaultValues: {
+      activityLevel: 'moderate',
+      goal: 'maintain',
+      healthConsent: false,
+    },
   })
 
   useEffect(() => {
@@ -134,6 +138,7 @@ function RouteComponent() {
           goalWeight: data.goalWeight,
           activityLevel: data.activityLevel,
           goal: data.goal,
+          healthConsent: data.healthConsent,
         })
       }
       goTo(3)
@@ -303,6 +308,42 @@ function RouteComponent() {
               registration={step2Form.register('goal')}
               className="grid-cols-2 sm:grid-cols-4"
             />
+            <div className="flex flex-col gap-2">
+              <label className="flex cursor-pointer items-start gap-3 text-[0.9375rem] text-ink-soft">
+                <input
+                  {...step2Form.register('healthConsent')}
+                  type="checkbox"
+                  className="peer sr-only"
+                  aria-invalid={errors.healthConsent ? true : undefined}
+                  aria-describedby={
+                    errors.healthConsent ? 'health-consent-error' : undefined
+                  }
+                />
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex size-5 shrink-0 items-center justify-center border border-ink transition-colors duration-150 ease-soft peer-checked:bg-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ring peer-aria-invalid:border-danger after:h-1.5 after:w-2.5 after:-translate-y-px after:-rotate-45 after:border-b-2 after:border-l-2 after:border-paper after:opacity-0 after:transition-opacity after:duration-150 peer-checked:after:opacity-100"
+                />
+                <span>
+                  I explicitly consent to Kalora using these details and the
+                  meals I log, which may count as health data, to calculate my
+                  calorie target and show my food log. I can withdraw by
+                  deleting my account. See the{' '}
+                  <Link
+                    to="/privacy"
+                    hash="health-data"
+                    target="_blank"
+                    className="link-inline"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
+                </span>
+              </label>
+              <FieldError
+                id="health-consent-error"
+                message={errors.healthConsent?.message}
+              />
+            </div>
             <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
               {isGoogleSignup ? null : (
                 <Button
@@ -413,11 +454,11 @@ function RouteComponent() {
                 className="mt-0.5 flex size-5 shrink-0 items-center justify-center border border-ink transition-colors duration-150 ease-soft peer-checked:bg-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ring peer-aria-invalid:border-danger after:h-1.5 after:w-2.5 after:-translate-y-px after:-rotate-45 after:border-b-2 after:border-l-2 after:border-paper after:opacity-0 after:transition-opacity after:duration-150 peer-checked:after:opacity-100"
               />
               <span>
-                I am at least 13 years old and agree to the{' '}
+                I am at least 16 years old, agree to the{' '}
                 <Link to="/terms" target="_blank" className="link-inline">
                   Terms of Service
                 </Link>{' '}
-                and{' '}
+                and have read the{' '}
                 <Link to="/privacy" target="_blank" className="link-inline">
                   Privacy Policy
                 </Link>
@@ -442,7 +483,7 @@ function RouteComponent() {
             }
           />
           <p className="text-[0.9375rem] text-ink-soft">
-            By continuing with Google, you confirm you are at least 13 and agree
+            By continuing with Google, you confirm you are at least 16 and agree
             to our{' '}
             <Link to="/terms" className="link-inline">
               Terms

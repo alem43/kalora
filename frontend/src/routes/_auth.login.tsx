@@ -139,7 +139,7 @@ function RouteComponent() {
             }
           />
           <p className="text-[0.9375rem] text-ink-soft">
-            By continuing with Google, you confirm you are at least 13 and agree
+            By continuing with Google, you confirm you are at least 16 and agree
             to our{' '}
             <Link to="/terms" className="link-inline">
               Terms

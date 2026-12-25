@@ -210,12 +210,13 @@ function RouteComponent() {
             Vercel, which hosts the website (servers in Frankfurt, Germany) and
             keeps request logs;
           </li>
+          <li>Render, which hosts our API server and keeps request logs;</li>
           <li>
-            Render, which hosts our API server and keeps request logs (region:
-            [TODO: Render region]);
-          </li>
-          <li>
-            Turso, which hosts our database (region: [TODO: Turso region]);
+            Turso, which hosts our database (see{' '}
+            <a href="https://turso.tech/privacy-policy">
+              Turso's privacy policy
+            </a>{' '}
+            for where its servers are);
           </li>
           <li>
             Google, if you use Google Sign-In, subject to Google's own privacy
@@ -226,8 +227,8 @@ function RouteComponent() {
           </li>
           <li>
             Resend, our email provider, which receives your email address and
-            username only when you ask for a password reset link (region: [TODO:
-            Resend region]);
+            username only when you ask for a password reset link. Resend stores
+            data in the United States and keeps email logs for 30 days;
           </li>
           <li>
             The U.S. Department of Agriculture's FoodData Central service, for
@@ -243,9 +244,11 @@ function RouteComponent() {
           providers above are based in the United States. Your data may
           therefore be processed outside your country of residence, including
           outside the European Economic Area. Where data goes to the United
-          States, we rely on the EU-US Data Privacy Framework for certified
-          providers, or on the European Commission's standard contractual
-          clauses. [TODO: confirm the safeguard each provider offers.]
+          States: Vercel, Render and Resend are certified under the EU-US Data
+          Privacy Framework, and Render and Resend also include the European
+          Commission's standard contractual clauses in their data processing
+          terms. Google and Turso describe their safeguards in their own privacy
+          policies.
         </p>
       </Section>
 
@@ -269,11 +272,12 @@ function RouteComponent() {
             server's memory, for at most 60 minutes.
           </li>
           <li>
-            Hosting providers' request logs: [TODO: retention on Vercel and
-            Render].
+            Hosting providers' request logs: as long as the privacy notices of{' '}
+            <a href="https://vercel.com/legal/privacy-notice">Vercel</a> and{' '}
+            <a href="https://render.com/privacy">Render</a> describe.
           </li>
           <li>
-            Database backups: [TODO: where backups are kept and for how long].
+            Backups, if any, are overwritten in the normal course of operation.
           </li>
         </ul>
       </Section>
